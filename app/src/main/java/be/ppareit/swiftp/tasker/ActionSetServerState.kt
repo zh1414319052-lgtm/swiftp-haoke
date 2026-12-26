@@ -27,6 +27,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import be.ppareit.swiftp.FsService
 import be.ppareit.swiftp.R
+import be.ppareit.swiftp.utils.AppLanguageHelper
 import com.joaomgcd.taskerpluginlibrary.action.TaskerPluginRunnerActionNoOutput
 import com.joaomgcd.taskerpluginlibrary.config.TaskerPluginConfig
 import com.joaomgcd.taskerpluginlibrary.config.TaskerPluginConfigHelperNoOutput
@@ -69,6 +70,11 @@ class ActionConfigSetServerState : AppCompatActivity(), TaskerPluginConfig<Serve
     private val helper by lazy { ActionHelperSetServerState(this) }
 
     override val context: Context get() = applicationContext
+
+    override fun attachBaseContext(newBase: Context) {
+        AppLanguageHelper.applyToDefaultLocale()
+        super.attachBaseContext(AppLanguageHelper.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

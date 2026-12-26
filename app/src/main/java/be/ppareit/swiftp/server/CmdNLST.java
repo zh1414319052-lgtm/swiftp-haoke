@@ -30,6 +30,7 @@ import java.io.File;
 
 import android.util.Log;
 import be.ppareit.swiftp.utils.FileUtil;
+import be.ppareit.swiftp.utils.PathFilter;
 
 public class CmdNLST extends CmdAbstractListing implements Runnable {
     private static final String TAG = CmdNLST.class.getSimpleName();
@@ -118,9 +119,9 @@ public class CmdNLST extends CmdAbstractListing implements Runnable {
         // This stuff is almost entirely based on his recommendations.
 
         String lastNamePart = file.getName();
-        // Many clients can't handle files containing these symbols
-        if (lastNamePart.contains("*") || lastNamePart.contains("/")) {
-            Log.i(TAG, "Filename omitted due to disallowed character");
+        // Many clients can't handle files containing these symbols, and respect visibility filters
+        if (lastNamePart.contains("*") || lastNamePart.contains("/") || PathFilter.isHiddenName(lastNamePart)) {
+            Log.i(TAG, "Filename omitted due to disallowed or filtered name");
             return null;
         } else {
             Log.d(TAG, "Filename: " + lastNamePart);

@@ -60,4 +60,10 @@ interface Settings {
 
     /** Whether connections are written to the connection log. */
     fun isLoggingEnabled(): Boolean
+
+    /** Default filename/control channel charset ("UTF-8" or "GBK"). */
+    fun getDefaultEncoding(): String = "UTF-8"
+
+    /** Optional external IPv4/hostname advertised in PASV replies (NAT / FRP / VPN). */
+    fun getExternalPasvHost(): String = ""
 }

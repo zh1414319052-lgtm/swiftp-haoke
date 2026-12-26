@@ -33,8 +33,14 @@ import java.io.InputStream;
 
 import be.ppareit.swiftp.App;
 import be.ppareit.swiftp.Util;
+import be.ppareit.swiftp.users.TempGuestStore;
 import be.ppareit.swiftp.utils.AllowedFolders;
+import be.ppareit.swiftp.utils.BandwidthLimiter;
 import be.ppareit.swiftp.utils.FileUtil;
+import be.ppareit.swiftp.utils.PathFilter;
+import be.ppareit.swiftp.utils.TransferHistoryStore;
+import be.ppareit.swiftp.utils.TransferMonitor;
+import be.ppareit.swiftp.utils.TransferRecord;
 
 public class CmdRETR extends FtpCmd implements Runnable {
 
@@ -54,12 +60,15 @@ public class CmdRETR extends FtpCmd implements Runnable {
         String param = getParameter(input);
         File fileToRetr;
         String errString = null;
+        long bytesSent = 0L;
+        long startMs = System.currentTimeMillis();
+        BandwidthLimiter limiter = new BandwidthLimiter();
 
         mainblock:
         {
             fileToRetr = inputPathToChrootedFile(sessionThread.getChrootDir(),
                     sessionThread.getWorkingDir(), param);
-            if (violatesChroot(fileToRetr)) {
+            if (violatesChroot(fileToRetr) || PathFilter.isPathHidden(fileToRetr)) {
                 errString = "550 Invalid name or chroot violation\r\n";
                 break mainblock;
             }
@@ -113,6 +122,11 @@ public class CmdRETR extends FtpCmd implements Runnable {
                 sessionThread.writeString("150 Sending file\r\n");
                 if (sessionThread.openDataSocket()) {
                     Cat.d("RETR opened data socket");
+                    TransferMonitor.setSessionTransfer(
+                            sessionThread.getMonitorSessionId(),
+                            fileToRetr.getName(),
+                            TransferRecord.DIR_DOWNLOAD
+                    );
                 } else {
                     errString = "425 " + sessionThread.getDataSocketErrorMessage() + "\r\n";
                     Cat.i("Error in initDataSocket()");
@@ -139,11 +153,14 @@ public class CmdRETR extends FtpCmd implements Runnable {
                     while (bytesToRead > 0
                             && (bytesRead = (scoped ? is.read(buffer) : in.read(buffer))) != -1) {
                         boolean success;
+                        int sentNow;
                         if (bytesRead > bytesToRead) {
-                            success = sessionThread.sendViaDataSocket(buffer, 0, (int) bytesToRead);
+                            sentNow = (int) bytesToRead;
+                            success = sessionThread.sendViaDataSocket(buffer, 0, sentNow);
                             bytesToRead = 0;
                         } else {
-                            success = sessionThread.sendViaDataSocket(buffer, 0, bytesRead);
+                            sentNow = bytesRead;
+                            success = sessionThread.sendViaDataSocket(buffer, 0, sentNow);
                             bytesToRead -= bytesRead;
                         }
 
@@ -152,6 +169,9 @@ public class CmdRETR extends FtpCmd implements Runnable {
                             Cat.i("Data socket error");
                             break mainblock;
                         }
+                        bytesSent += sentNow;
+                        TransferMonitor.reportDownloadBytes(sessionThread.getMonitorSessionId(), sentNow);
+                        limiter.throttle(sentNow);
                     }
                     if (bytesToRead > 0) {
                         errString = "451 File ended before the requested bytes were read\r\n";
@@ -189,6 +209,9 @@ public class CmdRETR extends FtpCmd implements Runnable {
                         }
                         // Now endPos has finished traversing the array, send remaining data as-is
                         sessionThread.sendViaDataSocket(buffer, startPos, endPos - startPos);
+                        bytesSent += bytesRead;
+                        TransferMonitor.reportDownloadBytes(sessionThread.getMonitorSessionId(), bytesRead);
+                        limiter.throttle(bytesRead);
                         if (buffer[bytesRead - 1] == '\r') {
                             lastBufEndedWithCR = true;
                         } else {
@@ -212,10 +235,22 @@ public class CmdRETR extends FtpCmd implements Runnable {
                 }
             }
         }
+        TransferMonitor.setSessionTransfer(sessionThread.getMonitorSessionId(), "", "");
         sessionThread.closeDataSocket();
         if (errString != null) {
             sessionThread.writeString(errString);
         } else {
+            TransferHistoryStore.record(
+                    TransferRecord.DIR_DOWNLOAD,
+                    "FTP",
+                    fileToRetr.getName(),
+                    fileToRetr.getAbsolutePath(),
+                    bytesSent,
+                    System.currentTimeMillis() - startMs,
+                    sessionThread.getRemoteAddress(),
+                    sessionThread.getUserName()
+            );
+            TempGuestStore.recordTransfer(sessionThread.getTempGuestId());
             sessionThread.writeString("226 Transmission finished\r\n");
         }
         Cat.d("RETR done");

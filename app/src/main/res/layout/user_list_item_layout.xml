@@ -1,86 +1,181 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    app:cardCornerRadius="3dp"
-    app:cardElevation="5dp"
-    app:cardUseCompatPadding="true">
+    android:paddingBottom="10dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/bg_glacial_card_18"
+        android:elevation="1dp"
         android:orientation="vertical"
-        android:padding="10dp">
+        android:padding="14dp">
 
-        <be.ppareit.swiftp.gui.FieldEditText
-            android:id="@+id/user_name"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:drawableLeft="@drawable/ic_user"
-            android:drawableStart="@drawable/ic_user"
-            android:gravity="center_vertical|start"
-            android:hint="@string/username_label"
-            android:imeOptions="actionNext"
-            android:importantForAutofill="no"
-            android:inputType="textNoSuggestions"
-            android:maxLines="1"
-            tools:text="ftp" />
-
-        <be.ppareit.swiftp.gui.FieldEditText
-            android:id="@+id/user_password"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:drawableLeft="@drawable/ic_password"
-            android:drawableStart="@drawable/ic_password"
             android:gravity="center_vertical"
-            android:hint="@string/password_label"
-            android:imeOptions="actionDone"
-            android:importantForAutofill="no"
-            android:inputType="textVisiblePassword"
-            android:maxLines="1"
-            tools:text="ftp" />
+            android:orientation="horizontal">
+
+            <be.ppareit.swiftp.gui.FieldEditText
+                android:id="@+id/user_name"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:drawableStart="@drawable/ic_user"
+                android:drawablePadding="8dp"
+                android:gravity="center_vertical|start"
+                android:hint="@string/username_label"
+                android:imeOptions="actionNext"
+                android:importantForAutofill="no"
+                android:inputType="textNoSuggestions"
+                android:maxLines="1"
+                android:textColor="@color/glacial_ink_primary"
+                android:textColorHint="@color/glacial_ink_muted"
+                tools:text="ftp" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/user_enabled_switch"
+                style="@style/GlacialSwitch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:contentDescription="@string/user_enabled_label" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <be.ppareit.swiftp.gui.FieldEditText
+                android:id="@+id/user_password"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:drawableStart="@drawable/ic_password"
+                android:drawablePadding="8dp"
+                android:gravity="center_vertical"
+                android:hint="@string/password_label"
+                android:imeOptions="actionDone"
+                android:importantForAutofill="no"
+                android:inputType="textPassword"
+                android:maxLines="1"
+                android:textColor="@color/glacial_ink_primary"
+                android:textColorHint="@color/glacial_ink_muted"
+                tools:text="ftp" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/user_toggle_pass_btn"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/bg_glacial_btn_secondary"
+                android:minWidth="48dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:stateListAnimator="@null"
+                android:text="@string/user_show_pass"
+                android:textAllCaps="false"
+                android:textColor="@color/glacial_primary"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/user_gen_pass_btn"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginStart="5dp"
+                android:background="@drawable/bg_glacial_btn_secondary"
+                android:minWidth="48dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:stateListAnimator="@null"
+                android:text="@string/user_gen_pass"
+                android:textAllCaps="false"
+                android:textColor="@color/glacial_primary"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
 
         <TextView
             android:id="@+id/user_chroot"
             style="@style/Widget.AppCompat.EditText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:drawableLeft="@drawable/ic_shared_dir"
+            android:layout_marginTop="4dp"
             android:drawableStart="@drawable/ic_shared_dir"
+            android:drawablePadding="8dp"
             android:focusable="true"
             android:focusableInTouchMode="false"
             android:gravity="center_vertical|start"
             android:hint="@string/chroot_label"
             android:maxLines="1"
+            android:textColor="@color/glacial_ink_primary"
+            android:textColorHint="@color/glacial_ink_muted"
             tools:text="All allowed folders" />
 
-        <!-- Only while the folder this user is kept in is no longer shared -->
         <TextView
             android:id="@+id/user_chroot_warning"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textAppearance="?android:attr/textAppearanceSmall"
-            android:textColor="@android:color/holo_red_light"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/glacial_danger"
+            android:textSize="12sp"
             android:visibility="gone"
-            tools:text="/storage/emulated/0/Music is not shared any more"
-            tools:visibility="visible" />
+            tools:text="/storage/emulated/0/Music is not shared any more" />
 
-        <View
-            android:layout_width="wrap_content"
-            android:layout_height="5dp" />
-
-        <Button
-            android:id="@+id/user_delete_btn"
-            style="@style/Widget.AppCompat.Button.Borderless"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:drawableLeft="@drawable/ic_delete"
-            android:drawableStart="@drawable/ic_delete"
-            android:text="@string/delete" />
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/user_permission_btn"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_glacial_btn_secondary"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:stateListAnimator="@null"
+                android:textAllCaps="false"
+                android:textColor="@color/glacial_primary"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                tools:text="Permission: Read &amp; write" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/user_delete_btn"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_glacial_row_ripple"
+                android:drawableStart="@drawable/ic_delete"
+                android:drawablePadding="4dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:stateListAnimator="@null"
+                android:text="@string/delete"
+                android:textAllCaps="false"
+                android:textColor="@color/glacial_danger"
+                android:textSize="12.5sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
 
     </LinearLayout>
 
-</androidx.cardview.widget.CardView>
+</FrameLayout>

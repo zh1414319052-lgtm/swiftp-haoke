@@ -1,195 +1,493 @@
 <?xml version="1.0" encoding="utf-8"?><!--
 Copyright 2011-2013 Pieter Pareit
 Copyright 2009 David Revell
+
 This file is part of SwiFTP.
+
 SwiFTP is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
 the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
+
 SwiFTP is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
+
 You should have received a copy of the GNU General Public License
 along with SwiFTP.  If not, see <http://www.gnu.org/licenses/>.
 -->
 
 <resources>
 
-    <string name="swiftp_name">FTP Server</string>
-    <string name="swiftp_name_free">FTP Server (免費版本)</string>
-    <string name="swiftp_name_demo">FTP Server (示範版本)</string>
-    <string name="running_label">FTP Server</string>
-    <string name="running_summary_stopped">切換FTP伺服器的狀態</string>
-    <string name="running_summary_started">位於埠 %s</string>
-    <string name="running_summary_failed_no_network">
-        無法啟動FTP伺服器，是否未連接到本地網絡(Wi-Fi或乙太網路)？
-    </string>
-    <string name="running_summary_failed_to_get_ip_address">
-        無法啟動FTP伺服器，無法取得IP地址
-    </string>
+    <string name="swiftp_name">文件传输协议服务器</string>
+    <string name="swiftp_name_free">文件传输协议服务器免费版</string>
+    <string name="swiftp_name_demo">文件传输协议服务器试用版</string>
+    <string name="running_label">FTP 服务器</string>
+    <string name="running_summary_stopped">切换 FTP 服务器的运行状态</string>
+    <string name="running_summary_started">运行地址：%s</string>
+    <string name="server_address_label">服务器地址（点击复制）</string>
+    <string name="server_address_copied">已复制：%s</string>
+    <string name="server_address_other_interfaces">其他可用地址：%s</string>
+    <string name="server_problem_label">运行异常</string>
+    <string name="server_problem_nothing_shared">已拒绝客户端连接：尚未共享任何文件夹。请在「存储访问」中选择目录。</string>
+    <string name="server_problem_no_users">目前无法登录：尚未配置任何用户。请在「用户管理」中添加用户，或开启匿名登录。</string>
+    <string name="server_problem_user_folder_not_shared">用户 %1$s 的限定目录已不再共享。请在「用户管理」中修改目录，或在「存储访问」中重新共享该目录。</string>
+    <string name="server_problem_data_socket">传输失败：无法建立数据连接。</string>
+    <string name="server_problem_data_not_set_up">传输失败：客户端未先建立数据连接便请求传输。</string>
+    <string name="server_problem_data_connect_failed">传输失败：无法连接到客户端 %1$s 端口 %2$d。</string>
+    <string name="server_problem_data_tls_failed_active">传输失败：与客户端 %1$s 端口 %2$d 的 TLS 握手未完成。</string>
+    <string name="server_problem_data_no_connection">传输失败：%2$d 秒内未收到端口 %1$d 的连接，可能被路由器或防火墙拦截。请放行该端口，或在「高级设置 → 端口」中配置被动数据端口范围并仅放行该范围。</string>
+    <string name="server_problem_data_accept_failed">传输失败：无法在端口 %1$d 上打开数据连接。</string>
+    <string name="server_problem_data_tls_failed_passive">传输失败：端口 %1$d 上的 TLS 握手未完成。</string>
+    <string name="running_summary_failed_no_network">无法启动 FTP 服务器：当前没有可供客户端访问的局域网连接，请连接 Wi-Fi、热点或 USB 网络共享。</string>
+    <string name="running_summary_failed_to_get_ip_address">无法启动 FTP 服务器：未能获取本机 IP 地址。</string>
+    <string name="running_summary_failed_mobile_only">无法启动 FTP 服务器：客户端无法通过移动数据访问本机，请连接 Wi-Fi、热点或网络共享。</string>
+    <string name="running_summary_failed_port">无法启动 FTP 服务器：端口已被其他应用占用。</string>
+    <string name="tile_on">已开启</string>
+    <string name="tile_off">已关闭</string>
+    <string name="tile_failed_no_network">无可用网络</string>
+    <string name="tile_failed_mobile_only">仅移动数据</string>
+    <string name="tile_failed_port">端口被占用</string>
 
     <string name="market_version_label">商店版本</string>
-    <string name="market_version_summary">
-        這是FTP Server的示範版本。
-        請從Google Play 商店下載FTP Server以支援開發團隊。
-        按此前進商店。
-    </string>
-    <string name="settings_label">設定</string>
-    <string name="user_label">用戶</string>
-    <string name="login_settings_label">登入設定...</string>
-    <string name="username_label">用戶名稱</string>
-    <string name="password_label">密碼</string>
-    <string name="show_password_label">顯示密碼</string>
-    <string name="username_validation_error">
-        用戶名稱必須包含一個或以上的字母數字字符。
-        不允許使用其他字符。
-    </string>
-    <string name="password_validation_error">
-        密碼必須包含一個或以上的字母數字字符。
-        不允許使用其他字符。
-    </string>
-    <string name="allow_anonymous_label">允許匿名登入</string>
-    <string name="advanced_settings_label">進階設定...</string>
-    <string name="port_number_label">埠號</string>
-    <string name="port_validation_error">埠號必須在1到65535之間。</string>
-    <string name="chroot_label">設為根目錄</string>
-    <string name="accept_wifi_label">接受 Wi-Fi 連結</string>
-    <string name="writeExternalStorage_label">寫入外部儲存</string>
+    <string name="market_version_summary">当前为免费版。你可以通过 Google Play 购买 FTP Server 支持原作者开发，点击前往商店。</string>
+    <string name="settings_label">设置</string>
+    <string name="user_label">用户</string>
+    <string name="login_settings_label">登录设置…</string>
+    <string name="username_label">用户名</string>
+    <string name="password_label">密码</string>
+    <string name="show_password_label">显示密码</string>
+    <string name="username_validation_error">用户名需为 1–64 位合法字符（英文字母、数字或 . _ @ # ! $ % ^ &amp; * + -）。</string>
+    <string name="password_validation_error">密码需为 1–64 位合法字符（英文字母、数字或 . _ @ # ! $ % ^ &amp; * + -）。</string>
+    <string name="allow_anonymous_label">允许匿名登录</string>
+    <string name="anonymous_summary">使用用户名 <b>anonymous</b>\n不校验密码，任意输入即可\n仅允许<b>只读访问</b></string>
+    <string name="advanced_settings_label">高级设置…</string>
+    <string name="port_number_label">端口号</string>
+    <string name="port_validation_error">端口号必须在 1 至 65535 之间。</string>
+    <string name="port_range_validation_error">请输入 0（自动分配）或 1024 至 65535 之间的端口号。</string>
+    <string name="port_implicit_validation_error">FTPS 隐式端口号必须在 1 至 65535 之间。</string>
+    <string name="chroot_label">限定目录</string>
+    <string name="chroot_all_allowed_folders">所有已授权文件夹</string>
+    <string name="chroot_internal_storage">内部存储</string>
+    <plurals name="chroot_internal_storage_and_cards">
+        <item quantity="other">内部存储与 SD 卡</item>
+    </plurals>
+    <string name="chroot_restrict_to_folder">限定到单个文件夹…</string>
+    <string name="chroot_not_shared">%1$s 已不再共享</string>
+    <string name="chroot_stranded_title">目录未共享</string>
+    <string name="chroot_stranded_message">以下账号被限定在已取消共享的目录中，当前无法登录：\n\n%1$s</string>
+    <string name="chroot_stranded_fix">改用所有已授权文件夹</string>
+    <string name="accept_wifi_label">接受 Wi-Fi 连接</string>
+    <string name="writeExternalStorage_label">写入外部存储</string>
     <string name="extra_label">其他</string>
-    <string name="help_label">幫助...</string>
-    <string name="about_label">關於...</string>
-    <string name="help_dlg_title">FTP Server 幫助</string>
-    <!--string is too long to translate, when editing, split it in logical parts, see issue #105-->
+    <string name="help_label">帮助…</string>
+    <string name="about_label">关于…</string>
+    <string name="help_dlg_title">FTP 服务器使用帮助</string>
     <string name="help_dlg_message">\
-非常感謝您使用 FTP Server (SwiFTP)！這裏有一些簡單的使用說明。您可
-以在 http://ppareit.github.com/swiftp/ 找到更多的使用說明。\n\n\
+感谢使用文件传输协议服务器（FTP Server / SwiFTP）！以下是简要使用说明，更多信息可访问 https://ppareit.github.io/swiftp/。\n\n\
 \
-這個應用程式可使您在 Android 裝置中運行 FTP 伺服器。當您開啟 FTP 
-服務的時候任何程式可讀取您裝置上的所有檔案，例如說，只要在 Firefox 
-的網址列輸入 \'ftp://...\' 可以在桌上型電腦或膝上型電腦瀏覽裝置上
-的檔案。\n\n
+本应用可在 Android 设备上运行本地 FTP 服务器。开启服务后，同一局域网内的电脑或手机可通过 FTP 客户端或文件管理器访问本机共享目录，例如在地址栏中输入「ftp://...」。\n\n\
 \
-在預設情況下，用戶名稱和密碼都是 \'ftp\' ，在讀取伺服器時將會使用此
-用戶名稱和密碼，但您也應該更改它們。\n\n
+新安装时默认用户名和密码均为「ftp」，建议在「用户管理」中及时修改为自定义凭据。\n\n\
 \
-在設定中的其中一個選項 (\"禁止裝置睡眠\") 可解決檔案傳輸變慢或完全
-停止的問題，如果您的裝置有這個問題請選擇此選項並重啟程式。只要伺服器
-運行，您的電話就會保持喚醒狀態。\n\n
+若手机休眠后出现传输变慢或断开的情况，可在「高级设置 → 保持设备唤醒」中调整策略。出于省电与安全考虑，建议传输完成后关闭服务器。\n\n\
 \
-為了電源效能和安全，建議在使用伺服器後將其停止。\n\n\
-\
-如果此應用程式無法正常地運作，請傳送錯誤回報至 Pieter Pareit 
-(pieter.pareit@gmail.com)。\n\n\
-\
-您可以在 Google Play 中購買此程式的付費版以支援此開源項目
-的後續開發。您可以到 https://github.com/ppareit/swiftp
-隨時查看並跟進開發進度，如果您有任何建議或想法，您可以到
-https://github.com/ppareit/swiftp/issues 提交您的建議。\n\n
+如需向上游作者反馈问题，可发邮件至 Pieter Pareit（pieter.pareit@gmail.com），或在 GitHub 查看源码与问题列表：https://github.com/ppareit/swiftp 。\n\n
     </string>
 
-    <string name="notification_server_starting">於 %s 啟動</string>
-    <string name="notification_title">FTP Server 正在運行</string>
-    <string name="notification_text">位於 %s</string>
-    <string name="notification_stop_text">停止伺服器</string>
+    <string name="notification_channel_name">FTP 服务器状态</string>
+    <string name="notification_channel_description">在通知栏显示 FTP 服务器的运行状态与访问地址</string>
+    <string name="notification_server_starting">正在启动：%s</string>
+    <string name="notification_title">FTP 服务器正在运行</string>
+    <string name="notification_text">访问地址：%s</string>
+    <string name="notification_stop_text">停止服务</string>
+    <string name="notification_copy_text">复制地址</string>
 
-    <string name="nsd_servername_postfix">FTP Server</string>
+    <string name="shortcut_start_short_label">启动 FTP</string>
+    <string name="shortcut_start_long_label">启动 FTP 服务器</string>
+    <string name="shortcut_stop_short_label">停止 FTP</string>
+    <string name="shortcut_stop_long_label">停止 FTP 服务器</string>
+    <string name="toast_server_started">FTP 服务器已启动：%s</string>
+    <string name="toast_server_stopped">FTP 服务器已停止</string>
 
-    <string name="select">選擇</string>
+    <string name="nsd_servername_postfix">FTP 服务器</string>
+
+    <string name="select">选择</string>
     <string name="cancel">取消</string>
 
-    <string name="feedback">傳送反饋</string>
-    <string name="about">關於</string>
+    <string name="feedback">发送反馈</string>
+    <string name="about">关于</string>
 
-    <string name="demo_while_paid_dialog_title">
-        示範版本在安裝付費版本後啟動
-    </string>
-    <string name="demo_while_paid_dialog_message">
-        感謝您支援開發團隊！\n\n
-        您現在使用的是FTP Server的示範版本，付費版本已經安裝在您的裝置上。為了確保每一步的操作，我們請求您刪除示範版本，並啟動付費版本。
-    </string>
+    <string name="demo_while_paid_dialog_title">检测到已安装付费版</string>
+    <string name="demo_while_paid_dialog_message">感谢支持开发！\n\n您当前启动的是免费/试用版，设备上已安装付费版。为避免冲突并获得最佳体验，建议仅使用付费版。</string>
 
-    <string name="storage_warning">
-        警告：存儲空間不可用。您可能需要卸載它。
-    </string>
+    <string name="storage_warning">警告：外部存储当前不可用，可能需要检查挂载状态。</string>
 
-    <!-- auto added strings by AS -->
-    <string name="widget_name">FTP Server 小工具</string>
-    <string name="notif_settings_text">設定</string>
-    <string name="app_url" translatable="false">
-        https://ppareit.github.io/swiftp/
-    </string>
-    <string name="about_license_title">授權條款</string>
-    <string name="about_license_name">GNU通用公眾特許條款第3版 (GNU GPL3)</string>
-    <string name="about_license_url" translatable="false">
-        https://www.gnu.org/licenses/gpl-3.0.en.html
-    </string>
-    <string name="about_description_title">說明</string>
-    <string name="about_description_text">
-        FTP Server (SwiFTP) 使您在Android裝置上能夠運行FTP伺服器。
-    </string>
-    <string name="about_libraries_title">函數庫</string>
-    <string name="about_contributor_title">貢獻者</string>
-    <string name="about_contributor_list" translatable="false">
-        Dave Revell, Alexander Friesen, tescott425, Peng Fei, MadMaverick9, j3l11234,
-        Sergey Kondakov, Tianhao Wu, Lorenzo M, Naofumi Fukue, Valerio Bozzolan,
-        Thomas Löwe, Mladen Pejaković, valentind44, Ashutosh Gangwar, Nicoss, Poussinou,
-        Timotheos Constambeys, chankruze, Waldemar Stoczkowski, Terry Hooper,
-        Birgit Niemegeers
-    </string>
+    <string name="widget_name">FTP 服务器微件</string>
+    <string name="widget_error">错误</string>
+    <string name="notif_settings_text">设置</string>
+    <string name="about_license_title">开源许可证</string>
+    <string name="about_license_name">GNU GPL v3（GPL-3.0-or-later）</string>
+    <string name="about_description_title">软件说明</string>
+    <string name="about_description_text">文件传输协议服务器（FTP Server / SwiFTP）可在 Android 设备上提供局域网 FTP/FTPS 文件传输服务。</string>
+    <string name="about_libraries_title">开源组件</string>
+    <string name="about_contributor_title">贡献者</string>
+    <string name="about_haoke_edition_title">社区优化说明</string>
+    <string name="about_haoke_edition_text">基于开源项目 FTP Server (SwiFTP) 的浩科社区体验优化版本，完整保留原作者归属与 GNU GPL v3 开源许可证。</string>
+    <string name="about_haoke_tools_title">浩科工具站</string>
+    <string name="about_open_browser_failed">无法打开浏览器</string>
 
-    <string name="unable_to_start_mail_client">無法啟動郵件用戶端以傳送反饋。</string>
-    <string name="use_english">請使用清晰英語來表達！</string>
+    <string name="unable_to_start_mail_client">未找到可用的邮件客户端，无法发送反馈。</string>
+    <string name="use_english">反馈给上游作者时请使用清晰英文。</string>
+    <string name="about_feedback_title">问题反馈</string>
+    <string name="about_feedback_text">请发送邮件至 %1$s 反馈问题（建议使用清晰英文，并注明设备型号与上方版本号）。</string>
 
-    <!-- since 2.19 -->
-    <string name="unable_to_proceed_no_permissions">沒有所需的權限，無法繼續，正在關閉</string>
-    <string name="manage_users_label">管理使用者...</string>
-    <string name="edit">編輯</string>
-    <string name="delete">刪除</string>
-    <string name="save">儲存</string>
-    <string name="user_exists_error">具有相同用戶名稱的用戶已經存在！</string>
-    <string name="confirm_delete_message">要刪除用戶 \'%1$s\'？</string>
-    <string name="notice_cant_read_write">請注意我們無法讀取/寫入此資料夾。</string>
-    <string name="notice_cant_write">請注意我們無法寫入此資料夾，但可以讀取。此資料夾內的子資料夾或可寫入。</string>
-    <string name="manage_users_no_users">沒有可用的用戶，請建立用戶。</string>
-    <string name="manage_users_multiple_users">多個用戶可用，參見清單。</string>
-    <string name="write_external_storage_old_android_version_summary">在這些裝置上，可以使用檔案階層標準來使用所有存儲空間。</string>
+    <string name="unable_to_proceed_no_permissions">缺少必要权限，应用无法继续运行，即将关闭。</string>
+    <string name="manage_users_label">用户管理…</string>
+    <string name="manage_users_title">用户管理</string>
+    <string name="edit">编辑</string>
+    <string name="delete">删除</string>
+    <string name="save">保存</string>
+    <string name="user_exists_error">已存在同名用户！</string>
+    <string name="username_anonymous_error">用户名「anonymous」为系统保留名，请直接使用列表顶部的匿名登录开关。</string>
+    <string name="manage_users_with_anonymous">%1$s\n已允许匿名登录</string>
+    <string name="confirm_delete_message">确定要删除用户「%1$s」吗？</string>
+    <string name="notice_cant_read_write">注意：当前无法读取或写入此文件夹。</string>
+    <string name="notice_cant_write">注意：当前无法写入此文件夹，但可读取；其子文件夹可能支持写入。</string>
+    <string name="manage_users_no_users">暂无用户，请先创建用户。</string>
+    <string name="manage_users_multiple_users">已配置多个用户，点击查看列表。</string>
+    <string name="manage_users_folder_not_shared">用户 %1$s 绑定的目录已取消共享，目前无法登录。</string>
+    <string name="show_server_notification">显示服务器通知</string>
+    <string name="show_server_notification_summary">服务器运行时在通知栏显示访问地址与快捷操作</string>
+    <string name="write_external_storage_old_android_version_summary">在当前系统版本上，可通过完整目录层级访问全部存储空间。</string>
 
+    <string name="keep_awake_title">保持设备唤醒</string>
+    <string name="keep_awake_never">从不（推荐）</string>
+    <string name="keep_awake_while_connected">仅在有客户端连接时</string>
+    <string name="keep_awake_always">始终保持唤醒</string>
+    <string name="keep_awake_always_screen_on">始终唤醒并保持屏幕常亮</string>
+    <string name="keep_awake_report_title">「从不」模式无法正常工作吗？</string>
+    <string name="keep_awake_report_message">保持设备唤醒会增加耗电，绝大多数设备在「从不」模式下即可正常传输。若切换为「从不」后服务器无响应，欢迎在 GitHub 提交设备报告（将自动预填设备信息）。</string>
+    <string name="keep_awake_keep_never">保持「从不」</string>
+    <string name="keep_awake_just_change">仅修改设置</string>
+    <string name="keep_awake_change_and_report">修改并反馈</string>
+    <string name="keep_awake_report_no_browser">未找到可用于打开 GitHub 的浏览器</string>
+    <string name="keep_awake_note_tv">建议保持「从不」以节省电量，绝大多数电视设备均可正常工作。仅当电视待机后服务器停止响应时再修改此项。</string>
+    <string name="keep_awake_change">修改</string>
 
-    <string name="enable_logging">啟用日誌記錄</string>
-    <string name="manage_log_label">紀錄…</string>
+    <string name="allowed_folders_label">存储访问…</string>
+    <string name="allowed_folders_title">存储访问</string>
+    <string name="allowed_folders_full_access">完整存储访问</string>
+    <string name="allowed_folders_choose">选择文件夹</string>
+    <string name="allowed_folders_choose_access">选择访问方式</string>
+    <string name="preference_fix">修复</string>
+    <string name="allowed_folders_allow_access">授予所有文件访问权限</string>
+    <string name="allowed_folders_allow_permission">开启完整访问</string>
+    <string name="allowed_folders_permission_blocked">系统不再重复弹窗询问，请在应用设置中手动授予「所有文件访问」权限。</string>
+    <string name="allowed_folders_add">添加文件夹</string>
+    <string name="allowed_folders_remove">移除</string>
+    <string name="allowed_folders_choice_explanation">选择本应用访问存储文件的方式（两种模式每次只能启用一种）。</string>
+    <string name="allowed_folders_all_files_title">所有文件访问</string>
+    <string name="allowed_folders_recommended">完整访问</string>
+    <string name="allowed_folders_all_files_description">授予共享存储的完整 FTP 访问能力，支持包括保留和修改文件时间戳在内的全部文件操作。</string>
+    <string name="allowed_folders_saf_title">指定文件夹</string>
+    <string name="allowed_folders_restricted">限定访问</string>
+    <string name="allowed_folders_saf_description">仅允许访问通过 Android 系统目录选择器授权的文件夹。受系统限制，修改文件时间等部分操作不可用。</string>
+    <string name="allowed_folders_choose_selected">选择文件夹</string>
+    <string name="allowed_folders_use_selected">使用指定文件夹</string>
+    <string name="allowed_folders_use_all_files">启用完整访问</string>
+    <string name="allowed_folders_in_use">当前使用中</string>
+    <string name="allowed_folders_all_files_repair">已选择完整访问模式，但系统的「所有文件访问」权限当前处于关闭状态，请重新授权以恢复共享。</string>
+    <string name="allowed_folders_selected_heading">已授权访问的文件夹</string>
+    <string name="allowed_folders_removed">已移除 %1$s</string>
+    <string name="allowed_folders_unsupported_provider">请选择本机或已挂载存储卷中的文件夹，不支持网盘或其他云端文档提供程序。</string>
+    <string name="allowed_folders_none_chosen">尚未选择任何文件夹，请前往「设置 → 存储访问」进行选择。</string>
 
-    <string name="anon_max_conn">最大同時連線數</string>
+    <string name="logging">日志</string>
+    <string name="enable_logging">启用日志记录</string>
+    <string name="manage_log_label">查看日志…</string>
+    <string name="log_title">传输日志</string>
+    <string name="clear">清空日志</string>
+    <string name="log_copy">复制日志</string>
+    <string name="log_copied">日志已复制到剪贴板</string>
+    <string name="log_cleared">日志已清空</string>
+    <string name="log_empty_disabled">日志记录未开启。请在「高级设置」中勾选「启用日志记录」以记录连接与传输详情。</string>
+    <string name="log_empty_no_entries">暂无日志记录。</string>
+    <string name="display_logcat">显示 Logcat</string>
+    <string name="log_display_connection">显示连接日志</string>
+
+    <string name="anon_max_conn">最大同时连接数</string>
 
     <string name="found_check">&#10004;</string>
     <string name="found_check_green">&#9989;</string>
     <string name="found_x">&#10007;</string>
-    <string name="ports_title">港口…</string>
-    <string name="general_title">一般的…</string>
+    <string name="ports_title">端口…</string>
+    <string name="general_title">常规…</string>
     <string name="ftps_title">FTPS…</string>
-    <string name="security_section_title">安全增強…</string>
-    <string name="port_number_label_data_low">資料連接埠號碼範圍低</string>
-    <string name="port_number_label_data_high">資料連接埠號碼範圍高</string>
-    <string name="port_number_label_implicit">FTPS 隱式連接埠號</string>
-    <string name="enable_tls">啟用 TLS</string>
-    <string name="enable_tls_implicit">啟用隱式</string>
-    <string name="enable_ssl">啟用 SSL</string>
-    <string name="disable_plain_port">僅使用隱式</string>
-    <string name="disable_plain_not_explicit">僅使用隱式和顯式</string>
-    <string name="cert_keystore">憑證：導入金鑰庫（jks）</string>
-    <string name="cert_trust_store">憑證：匯入信任庫（bks）</string>
-    <string name="cert_pass">證書：密碼</string>
-    <string name="cert_show_pass">證書：顯示密碼</string>
-    <string name="cert_use_client">需要客戶端證書</string>
-    <string name="ip_list_title">允許/拒絕 IP</string>
-    <string name="deny_until_allowed">拒絕直到允許為止</string>
-    <string name="manually_add_ip">手動新增IP</string>
-    <string name="deny_on_failed_logins">拒絕 3 次登入失敗</string>
-    <string name="clear_unused_ips">清除未使用的IP</string>
-    <string name="implicit_only_summary">禁用普通連接埠</string>
-    <string name="implicit_explicit_only_summary">僅啟用加密</string>
-    <string name="disable_banner_title">禁用橫幅</string>
-    <string name="disable_feat_title">禁用專長</string>
-    <string name="disable_syst_title">停用系統</string>
-    <string name="tls_limit_protocols_title">限制協議</string>
+    <string name="security_section_title">安全增强…</string>
+    <string name="port_number_label_data_low">被动模式数据端口下限</string>
+    <string name="port_number_label_data_high">被动模式数据端口上限</string>
+    <string name="port_number_label_implicit">FTPS 隐式端口号</string>
+    <string name="enable_tls">启用 TLS</string>
+    <string name="enable_tls_implicit">启用隐式 FTPS</string>
+    <string name="enable_tls_implicit_off_summary">使用显式连接</string>
+    <string name="enable_ssl">启用 SSL</string>
+    <string name="disable_plain_port">仅使用隐式 FTPS</string>
+    <string name="disable_plain_not_explicit">仅使用加密连接（隐式/显式）</string>
+    <string name="cert_keystore">证书：导入密钥库（JKS）</string>
+    <string name="cert_trust_store">证书：导入信任库（BKS）</string>
+    <string name="cert_pass">证书：密码</string>
+    <string name="cert_show_pass">证书：显示密码</string>
+    <string name="cert_use_client">要求客户端证书</string>
+    <string name="ip_list_title">允许/拒绝 IP 列表</string>
+    <string name="deny_until_allowed">仅允许白名单 IP（默认拒绝）</string>
+    <string name="manually_add_ip">手动添加 IP</string>
+    <string name="deny_on_failed_logins">连续登录失败 3 次后拒绝</string>
+    <string name="clear_unused_ips">清除未勾选的 IP</string>
+    <string name="implicit_only_summary">禁用普通明文端口</string>
+    <string name="implicit_explicit_only_summary">仅允许加密连接</string>
+    <string name="disable_banner_title">隐藏欢迎横幅</string>
+    <string name="disable_feat_title">禁用 FEAT 命令</string>
+    <string name="disable_syst_title">禁用 SYST 命令</string>
+    <string name="tls_limit_protocols_title">限制 TLS 协议版本</string>
+
+    <string name="theme_title">主题外观</string>
+    <string name="theme_system">跟随系统</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
+
+    <string name="tasker_action_set_state">文件传输协议服务器：启动或停止</string>
+    <string name="tasker_state_running">文件传输协议服务器：正在运行</string>
+    <string name="tasker_event_state_changed">文件传输协议服务器：状态变化</string>
+    <string name="tasker_set_state_prompt">设置 FTP 服务器状态：</string>
+    <string name="tasker_state_running_option">运行中</string>
+    <string name="tasker_state_stopped_option">已停止</string>
+    <!-- Batch 2: Haoke Pro/Utility enhancements -->
+    <string name="auto_media_scan_summary">收到图片、视频或音频文件后自动通知系统媒体库立即显示</string>
+    <string name="auto_media_scan_title">上传后自动刷新系统相册/媒体库</string>
+    <string name="auto_stop_idle_toast">连续 %1$d 分钟无传输，已自动停止服务器</string>
+    <string name="auto_stop_network_summary">离开当前局域网或断开 Wi-Fi 时自动关停服务，省电更安全</string>
+    <string name="auto_stop_network_title">Wi-Fi 断开或切换网络时自动停止</string>
+    <string name="auto_stop_network_toast">局域网环境变化或已断开，已自动停止服务器</string>
+    <string name="backup_export_failed">导出失败：%1$s</string>
+    <string name="backup_export_password_prompt">导出配置文件时是否包含账号密码？</string>
+    <string name="backup_export_success">配置导出成功（含 %1$d 个账号）</string>
+    <string name="backup_export_summary">保存端口、过滤规则与账号列表，方便换机一键迁移</string>
+    <string name="backup_export_title">导出配置到 JSON 文件</string>
+    <string name="backup_export_with_passwords">包含密码</string>
+    <string name="backup_export_without_passwords">不含密码（更安全，推荐）</string>
+    <string name="backup_import_failed">恢复失败：%1$s</string>
+    <string name="backup_import_success">配置恢复成功（已载入 %1$d 个账号）</string>
+    <string name="backup_import_summary">从之前导出的备份文件恢复设置与账号</string>
+    <string name="backup_import_title">从 JSON 文件恢复配置</string>
+    <string name="backup_section_title">配置备份与迁移</string>
+    <string name="cert_generate_failed">证书生成失败：%1$s</string>
+    <string name="cert_generate_success">自签名 FTPS 证书已生成并自动载入</string>
+    <string name="cert_generate_summary">本机直接生成 2048 位 RSA 证书并自动载入，无需电脑配置 keytool</string>
+    <string name="cert_generate_title">一键生成自签名 FTPS 证书</string>
+    <string name="cert_generating_toast">正在本机生成 2048 位 RSA 证书…</string>
+    <string name="clients_dialog_title">当前在线设备</string>
+    <string name="clients_dialog_title_count">当前在线设备（%1$d）</string>
+    <string name="clients_empty">当前没有设备连接。</string>
+    <string name="clients_kick_action">断开连接</string>
+    <string name="clients_kick_confirm">确定要立即断开 %1$s（%2$s）的连接吗？</string>
+    <string name="clients_kick_title">断开该设备？</string>
+    <string name="clients_kicked_toast">已断开该设备连接</string>
+    <string name="clipboard_clear_all">全部清空</string>
+    <string name="clipboard_cleared_toast">已清空局域网剪贴板</string>
+    <string name="clipboard_copied_toast">已复制到手机剪贴板</string>
+    <string name="clipboard_copy_btn">复制</string>
+    <string name="clipboard_dialog_title">局域网文字剪贴板</string>
+    <string name="clipboard_empty">暂无同步文字。可在此发送，或在电脑浏览器打开网页版双向互传。</string>
+    <string name="clipboard_input_hint">输入要同步到电脑或浏览器的文字/链接…</string>
+    <string name="clipboard_paste_phone">发送手机剪贴板</string>
+    <string name="clipboard_send_btn">发送</string>
+    <string name="clipboard_sent_toast">已将手机剪贴板同步到局域网</string>
+    <string name="connection_alert_approve">新设备接入前需在通知栏点击放行</string>
+    <string name="connection_alert_notify">发现新设备 IP 时发送通知提醒</string>
+    <string name="connection_alert_off">关闭</string>
+    <string name="connection_alert_title">新设备连接提醒与审批</string>
+    <string name="dashboard_btn_clipboard">局域网剪贴板</string>
+    <string name="dashboard_btn_guest">临时访客</string>
+    <string name="dashboard_btn_health">保活体检</string>
+    <string name="dashboard_btn_history">传输历史</string>
+    <string name="dashboard_btn_profiles">场景方案</string>
+    <string name="dashboard_btn_qr">扫码连接</string>
+    <string name="dashboard_btn_trash">回收站</string>
+    <string name="dashboard_last_transfer">最近（%1$s）：%2$s</string>
+    <string name="dashboard_live_metrics">在线：%1$d  ↑ %2$s  ↓ %3$s  累计：%4$s</string>
+    <string name="dashboard_more_interfaces">（另有 %1$d 个地址）</string>
+    <string name="dashboard_status_running">服务器运行中</string>
+    <string name="dashboard_status_running_profile">运行中 · %1$s</string>
+    <string name="dashboard_status_stopped">服务器已停止</string>
+    <string name="dashboard_status_stopped_profile">已停止 · %1$s</string>
+    <string name="dashboard_tap_address_hint">点击地址可复制 · 点击速率栏查看在线设备</string>
+    <string name="dashboard_web_address_line">网页端：%1$s</string>
+    <string name="encoding_gbk">GBK（兼容旧版 Windows 中文客户端）</string>
+    <string name="encoding_title">文件名字符编码</string>
+    <string name="encoding_utf8">UTF-8（推荐，通用标准）</string>
+    <string name="excluded_patterns_summary">逗号分隔通配符，例如 *.tmp, *.bak, Thumbs.db</string>
+    <string name="excluded_patterns_title">自定义过滤规则</string>
+    <string name="external_pasv_host_summary">选填；穿透路由器 NAT 或使用 Tailscale/ZeroTier 组网时填写外部 IP</string>
+    <string name="external_pasv_host_title">自定义外部/组网 PASV 地址</string>
+    <string name="filter_section_title">目录隐藏与文件过滤</string>
+    <string name="guest_copied_toast">已复制临时访客凭据</string>
+    <string name="guest_copy_creds">复制凭据</string>
+    <string name="guest_create_btn">新建临时分享</string>
+    <string name="guest_dialog_title">临时访客分享</string>
+    <string name="guest_empty_hint">可创建限时或一次性访客账号，限定目录与读写权限，到期自动失效。</string>
+    <string name="guest_expires_at">截止 %1$s</string>
+    <string name="guest_expiry_15m">15 分钟</string>
+    <string name="guest_expiry_1h">1 小时</string>
+    <string name="guest_expiry_label">有效期</string>
+    <string name="guest_expiry_oneshot">一次性（完成 1 次传输后失效）</string>
+    <string name="guest_expiry_until_stop">直到关闭服务器</string>
+    <string name="guest_folder_all">全部允许目录（点击可指定单个文件夹）</string>
+    <string name="guest_generate_now">生成并展示二维码</string>
+    <string name="guest_qr_title">临时访客：%1$s</string>
+    <string name="guest_revoke">立即吊销</string>
+    <string name="guest_revoked_toast">已吊销该临时访客</string>
+    <string name="health_battery_ok">已设为不受电池优化限制，大文件后台传输更稳定。</string>
+    <string name="health_battery_title">电池优化白名单</string>
+    <string name="health_battery_warn">当前受系统省电限制，熄屏传输大文件时可能被中断，建议设为「无限制」。</string>
+    <string name="health_network_ok">已检测到可用局域网接口：</string>
+    <string name="health_network_title">局域网连接状态</string>
+    <string name="health_notif_ok">已开启通知，可提升后台存活率并在通知栏快捷复制或停止。</string>
+    <string name="health_notif_title">常驻服务通知权限</string>
+    <string name="health_notif_warn">通知权限未开启，建议开启以保障前台服务稳定保活。</string>
+    <string name="health_oem_tips">1. 在多任务最近列表将本应用下拉加锁，避免系统一键清理杀后台。
+2. 在系统应用信息 → 耗电管理中设为「无限制」或「允许后台高耗电」。
+3. 传输大体积文件时，可在高级设置中开启「保持唤醒」。
+4. 若同一 Wi-Fi 下电脑无法连接，请检查路由器是否开启了「AP 隔离」或来宾网络。</string>
+    <string name="health_oem_title">系统后台保活建议（%1$s）</string>
+    <string name="health_open_settings">去设置</string>
+    <string name="health_open_wifi">Wi-Fi 设置</string>
+    <string name="health_storage_ok">已配置可访问目录，可正常提供文件传输服务。</string>
+    <string name="health_storage_title">共享存储访问权限</string>
+    <string name="health_storage_warn">尚未授权任何共享目录，客户端将无法读取或上传文件。</string>
+    <string name="health_title">后台保活与连接体检</string>
+    <string name="hide_android_dir_summary">隐藏存储根目录下的 Android 文件夹，防止误删应用数据</string>
+    <string name="hide_android_dir_title">隐藏 Android/ 系统数据目录</string>
+    <string name="hide_dot_files_summary">在目录列表中自动隐藏 .nomedia、.git 等隐藏项</string>
+    <string name="hide_dot_files_title">隐藏以点（.）开头的隐藏文件</string>
+    <string name="history_action_copy_path">复制文件路径</string>
+    <string name="history_action_open">直接打开</string>
+    <string name="history_action_share">分享给其他应用</string>
+    <string name="history_clear">清空记录</string>
+    <string name="history_cleared_toast">已清空传输记录</string>
+    <string name="history_dir_received">接收</string>
+    <string name="history_dir_sent">发送</string>
+    <string name="history_empty">暂无传输记录。</string>
+    <string name="history_file_missing">该文件已不存在或已被移动</string>
+    <string name="history_filter_all">全部</string>
+    <string name="history_filter_received">已接收</string>
+    <string name="history_filter_sent">已发送</string>
+    <string name="history_no_viewer">没有找到可打开此类型文件的应用</string>
+    <string name="history_path_copied">已复制文件路径</string>
+    <string name="history_title">传输历史与收件箱</string>
+    <string name="idle_stop_10m">空闲 10 分钟后停止</string>
+    <string name="idle_stop_30m">空闲 30 分钟后停止</string>
+    <string name="idle_stop_60m">空闲 60 分钟后停止</string>
+    <string name="idle_stop_off">关闭</string>
+    <string name="idle_stop_title">空闲自动停止</string>
+    <string name="manage_users_count_summary">已启用 %1$d / %2$d 个账号</string>
+    <string name="manage_users_guest_badge">%1$d 个临时访客</string>
+    <string name="profile_dropbox_name">文件收集箱（仅上传）</string>
+    <string name="profile_home_name">家庭高速读写</string>
+    <string name="profile_office_name">办公安全只读</string>
+    <string name="profiles_applied_toast">已切换至场景方案：%1$s</string>
+    <string name="profiles_dialog_title">场景方案一键切换</string>
+    <string name="profiles_name_hint">方案名称（如：照片备份）</string>
+    <string name="profiles_save_current">保存当前配置为方案</string>
+    <string name="profiles_saved_toast">已保存自定义方案：%1$s</string>
+    <string name="qr_all_addresses_title">全部本机地址（IPv4 / IPv6）：</string>
+    <string name="qr_cheatsheet_body">跨设备连接速查：
+• Windows 文件资源管理器：地址栏直接粘贴 ftp://... 回车
+• macOS 访达：按 Cmd+K 连接（只读），读写推荐 FileZilla/Cyberduck
+• 免装客户端：开启主界面「网页版文件管理」后直接用浏览器打开 http://...
+• 手机/平板：用系统文件管理、ES/CX/Solid 文件管理器扫码或粘贴连接</string>
+    <string name="qr_cli_copied">已复制命令行连接命令</string>
+    <string name="qr_copy_cli">复制命令行</string>
+    <string name="qr_copy_filezilla">FileZilla 配置</string>
+    <string name="qr_dialog_title">扫码与快速连接</string>
+    <string name="qr_filezilla_copied">已复制 FileZilla 站点 XML（可在 FileZilla 中导入）</string>
+    <string name="qr_mode_ftp_only">仅 FTP 地址（不含密码，更安全）</string>
+    <string name="qr_mode_ftp_with_creds">含账号与密码的 FTP 链接</string>
+    <string name="qr_mode_web_ui">网页版文件管理地址</string>
+    <string name="security_alert_channel_desc">新设备连接提醒与放行审批通知</string>
+    <string name="security_alert_channel_name">连接安全提醒</string>
+    <string name="security_approval_allow">允许并加入白名单</string>
+    <string name="security_approval_deny">拒绝连接</string>
+    <string name="security_approval_text">设备 %1$s 请求通过 %2$s 接入（30 秒内未允许将自动拒绝）</string>
+    <string name="security_approval_title">是否允许新设备连接？</string>
+    <string name="security_new_device_text">设备 %1$s 刚刚通过 %2$s 连接</string>
+    <string name="security_new_device_title">发现新设备连接</string>
+    <string name="speed_limit_10m">10 MB/s</string>
+    <string name="speed_limit_20m">20 MB/s</string>
+    <string name="speed_limit_2m">2 MB/s</string>
+    <string name="speed_limit_5m">5 MB/s</string>
+    <string name="speed_limit_title">传输带宽限速</string>
+    <string name="speed_limit_unlimited">不限速</string>
+    <string name="start_on_boot_summary">设备重启后自动拉起服务（适合备用机/盒子当轻量 NAS）</string>
+    <string name="start_on_boot_title">开机自启动服务器</string>
+    <string name="trash_delete_forever_btn">彻底删除</string>
+    <string name="trash_emptied_toast">回收站已清空</string>
+    <string name="trash_empty_action">清空回收站</string>
+    <string name="trash_empty_confirm">确定要永久清空回收站中的所有项目吗？此操作无法撤销。</string>
+    <string name="trash_empty_state">回收站为空。
+开启上方开关后，远程删除的文件将暂存于此以便恢复。</string>
+    <string name="trash_protection_summary">远程删除文件或目录时先移入回收站，支持一键还原</string>
+    <string name="trash_protection_title">开启防误删回收站保护</string>
+    <string name="trash_restore_btn">恢复到原位置</string>
+    <string name="trash_restore_failed">恢复失败，原文件可能已被外部移除</string>
+    <string name="trash_restored_toast">已恢复：%1$s</string>
+    <string name="trash_title">防误删回收站</string>
+    <string name="user_disabled_tag">已停用</string>
+    <string name="user_enabled_label">启用此账号</string>
+    <string name="user_gen_pass">生成强密码</string>
+    <string name="user_hide_pass">隐藏密码</string>
+    <string name="user_pass_generated">已生成随机强密码</string>
+    <string name="user_perm_badge">权限：%1$s</string>
+    <string name="user_perm_read_only">仅只读下载</string>
+    <string name="user_perm_read_write">读写全部</string>
+    <string name="user_perm_title">访问权限</string>
+    <string name="user_perm_upload_only">仅允许上传</string>
+    <string name="user_show_pass">显示密码</string>
+    <string name="web_companion_port_title">网页版端口号</string>
+    <string name="web_companion_summary">电脑/手机浏览器直接打开即可上传下载、打包 ZIP 与互传文字，免装 FTP 客户端</string>
+    <string name="web_companion_title">网页版文件管理与局域网剪贴板</string>
+    <!-- Style A Glacial Frosted UI + Haoke Signed Updates -->
+    <string name="about_haoke_source_repo_text">本版 GPLv3 修改源码仓库：https://github.com/zh1414319052-lgtm/swiftp-haoke</string>
+    <string name="about_haoke_tools_btn">浩科工具站</string>
+    <string name="about_third_party_notices">第三方开源组件致谢：ZXing Core（Apache-2.0）、AndroidX / Material Components（Apache-2.0）、Gson（Apache-2.0）、TaskerPluginLibrary（MIT）。本社区版已采用全新原创冰川磨砂矢量图标；上游 SwiFTP 自 2012 年起的原版美术版权仍归 Pieter Pareit 所有。</string>
+    <string name="haoke_update_check_btn">检查浩科版更新</string>
+    <string name="haoke_update_checking">正在检查浩科签名更新清单…</string>
+    <string name="haoke_update_dialog_title">发现浩科新版更新</string>
+    <string name="haoke_update_error">暂时无法核验更新清单，请稍后重试。</string>
+    <string name="haoke_update_ignore">忽略此版本</string>
+    <string name="haoke_update_later">稍后提醒</string>
+    <string name="haoke_update_new_version_line">最新版本：%1$s</string>
+    <string name="haoke_update_open_page">前往下载页</string>
+    <string name="haoke_update_up_to_date">当前已是最新浩科版。</string>
+    <string name="home_advanced_summary">端口 %1$d · %2$s · %3$s · %4$s</string>
+    <string name="home_footer_about_license">关于与开源许可</string>
+    <string name="home_ftps_plain">标准 FTP</string>
+    <string name="home_ftps_ready">FTPS 已就绪</string>
+    <string name="home_health_all_ok">%1$d/4 项状态良好</string>
+    <string name="home_health_partial">%1$d/4 项就绪 · 点击检查</string>
+    <string name="home_health_tile_title">后台保活与体检</string>
+    <string name="home_manage_clients">管理设备 ›</string>
+    <string name="home_metric_download">实时下载</string>
+    <string name="home_metric_total">本次累计</string>
+    <string name="home_metric_upload">实时上传</string>
+    <string name="home_net_offline">未连接局域网</string>
+    <string name="home_net_ready">Wi-Fi · 局域网就绪</string>
+    <string name="home_no_recent_transfer">等待文件传输…</string>
+    <string name="home_quick_tools_count">7 项能力</string>
+    <string name="home_quick_tools_title">快捷工具</string>
+    <string name="home_running_clients_hint">在线 %1$d 台设备 · 点击地址即可复制</string>
+    <string name="home_web_row_summary">浏览器免装客户端直传 · 端口 %1$d</string>
+    <string name="add_user_label">添加用户</string>
+    <string name="fix_action">修复</string>
 </resources>

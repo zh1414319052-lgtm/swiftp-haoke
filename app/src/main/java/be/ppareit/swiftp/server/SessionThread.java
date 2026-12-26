@@ -33,6 +33,7 @@ import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.Socket;
 import java.nio.ByteBuffer;
+import java.nio.charset.Charset;
 import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -44,13 +45,14 @@ import be.ppareit.swiftp.Util;
 import be.ppareit.swiftp.utils.FileUtil;
 import be.ppareit.swiftp.utils.Logging;
 import be.ppareit.swiftp.utils.AnonymousLimit;
+import be.ppareit.swiftp.utils.TransferMonitor;
 
 public class SessionThread extends Thread {
 
     private static final int MAX_AUTH_FAILS = 3;
     public static final int DATA_CHUNK_SIZE = 65536;  // do file I/O in 64k chunks
 
-    private static boolean[] selectedTypesCached = null;
+    private volatile boolean[] selectedTypesCached = new boolean[]{true, true, true, true};
 
     SSLSocket cmdSSLAuthSocket = null; // explicit tls socket
     SSLSocket cmdSSLSocket; // implicit tls socket
@@ -59,6 +61,9 @@ public class SessionThread extends Thread {
     private boolean binaryMode = false;
     private String userName = null;  // username that the client sends
     private boolean userAuthenticated = false;
+    private volatile UserPermission userPermission = UserPermission.READ_WRITE;
+    private volatile String tempGuestId = null;
+    private volatile String monitorSessionId = null;
     private final Settings settings;
     private final Authenticator authenticator;
     private File workingDir;
@@ -102,6 +107,7 @@ public class SessionThread extends Thread {
         // Not field initializers: both of these need the settings, which arrive here.
         workingDir = settings.getDefaultChrootDir();
         chrootDir = workingDir;
+        encoding = settings.getDefaultEncoding();
         logging = new Logging(settings.isLoggingEnabled());
     }
 
@@ -440,6 +446,7 @@ public class SessionThread extends Thread {
     @Override
     public void run() {
         Cat.i("SessionThread started");
+        monitorSessionId = TransferMonitor.registerFtpSession(this);
         // Give client a welcome
         if (sendWelcomeBanner) {
             if (settings.isBannerDisabled()) {
@@ -451,11 +458,17 @@ public class SessionThread extends Thread {
         logging.appendLog("Session started");
         // Main loop: read an incoming line and process it
         try {
+            Charset controlCharset;
+            try {
+                controlCharset = Charset.forName(encoding);
+            } catch (Exception ignored) {
+                controlCharset = Charset.forName("UTF-8");
+            }
             final Reader reader;
             Reader readerSSL = null;
             BufferedReader inSSL = null;
-            if (cmdSSLSocket != null) reader = new InputStreamReader(cmdSSLSocket.getInputStream());
-            else reader = new InputStreamReader(cmdSocket.getInputStream());
+            if (cmdSSLSocket != null) reader = new InputStreamReader(cmdSSLSocket.getInputStream(), controlCharset);
+            else reader = new InputStreamReader(cmdSocket.getInputStream(), controlCharset);
             final BufferedReader in = new BufferedReader(reader, 8192); // use 8k buffer
             while (true) {
                 String line;
@@ -466,7 +479,7 @@ public class SessionThread extends Thread {
                 } else if (cmdSSLAuthSocket != null) {
                     if (readerSSL == null) {
                         logging.appendLog("readerSSL is null *****");
-                        readerSSL = new InputStreamReader(cmdSSLAuthSocket.getInputStream());
+                        readerSSL = new InputStreamReader(cmdSSLAuthSocket.getInputStream(), controlCharset);
                         inSSL = new BufferedReader(readerSSL, 8192); // use 8k buffer
                     }
                     line = inSSL.readLine();
@@ -490,6 +503,7 @@ public class SessionThread extends Thread {
             logging.appendLog("Connection was dropped: " + e.getMessage());
             Cat.i("Connection was dropped");
         } finally {
+            TransferMonitor.unregisterSession(monitorSessionId);
             // So wake locks are released or other cleanup happens
             FsService.sessionEnded();
         }
@@ -601,10 +615,31 @@ public class SessionThread extends Thread {
 
     public void setUserName(String userName) {
         this.userName = userName;
+        TransferMonitor.updateSessionUser(monitorSessionId, userName);
     }
 
     public String getUserName() {
         return userName;
+    }
+
+    public UserPermission getUserPermission() {
+        return userPermission;
+    }
+
+    public void setUserPermission(UserPermission userPermission) {
+        this.userPermission = userPermission == null ? UserPermission.READ_WRITE : userPermission;
+    }
+
+    public String getTempGuestId() {
+        return tempGuestId;
+    }
+
+    public void setTempGuestId(String tempGuestId) {
+        this.tempGuestId = tempGuestId;
+    }
+
+    public String getMonitorSessionId() {
+        return monitorSessionId;
     }
 
     /**
@@ -684,6 +719,21 @@ public class SessionThread extends Thread {
 
     public void setFormatTypes(String[] formatTypes) {
         this.formatTypes = formatTypes;
+        boolean[] flags = new boolean[4];
+        if (formatTypes != null) {
+            for (String selectedType : formatTypes) {
+                if ("Size".equalsIgnoreCase(selectedType)) {
+                    flags[0] = true;
+                } else if ("Modify".equalsIgnoreCase(selectedType)) {
+                    flags[1] = true;
+                } else if ("Type".equalsIgnoreCase(selectedType)) {
+                    flags[2] = true;
+                } else if ("Perm".equalsIgnoreCase(selectedType)) {
+                    flags[3] = true;
+                }
+            }
+        }
+        this.selectedTypesCached = flags;
     }
 
     public String getHashingAlgorithm() {
@@ -726,46 +776,26 @@ public class SessionThread extends Thread {
 
     public String makeSelectedTypesResponse(FileUtil.Gen gen) {
         StringBuilder response = new StringBuilder();
-        String[] selectedTypes = getFormatTypes();
-
-        if (selectedTypesCached == null && selectedTypes != null) {
-            selectedTypesCached = new boolean[formatTypes.length];
-            for (String selectedType : selectedTypes) {
-                switch (selectedType) {
-                    case "Size":
-                        selectedTypesCached[0] = true;
-                        break;
-                    case "Modify":
-                        selectedTypesCached[1] = true;
-                        break;
-                    case "Type":
-                        selectedTypesCached[2] = true;
-                        break;
-                    case "Perm":
-                        selectedTypesCached[3] = true;
-                        break;
-                }
-            }
-        }
+        final boolean[] selected = selectedTypesCached;
 
         final boolean isFile = gen.isFile();
         final boolean isDirectory = gen.isDirectory();
 
-        if (selectedTypesCached[0]) {
+        if (selected[0]) {
             response.append("Size=").append(gen.length()).append(';');
         }
-        if (selectedTypesCached[1]) {
+        if (selected[1]) {
             String timeStr = Util.getFtpDate(gen.lastModified());
             response.append("Modify=").append(timeStr).append(';');
         }
-        if (selectedTypesCached[2]) {
+        if (selected[2]) {
             if (isFile) {
                 response.append("Type=file;");
             } else if (isDirectory) {
                 response.append("Type=dir;");
             }
         }
-        if (selectedTypesCached[3]) {
+        if (selected[3]) {
             response.append("Perm=");
             if (gen.canRead()) {
                 if (isFile) {

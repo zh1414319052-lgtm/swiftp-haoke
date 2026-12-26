@@ -1,0 +1,198 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+html, body {
+  width: 360px;
+  height: 792px;
+  overflow: hidden;
+  font-family: 'NotoSansSC', -apple-system, sans-serif;
+  user-select: none;
+}
+.mono { font-family: 'JBMono', 'NotoSansSC', monospace; font-variant-numeric: tabular-nums; }
+
+body {
+  background: linear-gradient(165deg, #EAF5F8 0%, #F3F7FB 46%, #EEF3F8 100%);
+  color: #0F1F2E;
+  position: relative;
+}
+.mesh1 { position:absolute; top:-45px; left:-35px; width:240px; height:240px; border-radius:50%; background:radial-gradient(circle, rgba(20,184,196,0.26) 0%, rgba(20,184,196,0) 70%); pointer-events:none; }
+.mesh2 { position:absolute; top:50px; right:-60px; width:230px; height:230px; border-radius:50%; background:radial-gradient(circle, rgba(59,130,246,0.20) 0%, rgba(59,130,246,0) 70%); pointer-events:none; }
+.wrap { padding: 4px 14px 20px; display:flex; flex-direction:column; gap:8px; position:relative; z-index:2; }
+.topbar { display:flex; align-items:center; justify-content:space-between; padding: 2px 2px 0; }
+.title-grp h1 { font-size:16.5px; font-weight:750; letter-spacing:-0.2px; color:#0B1E2D; line-height:1.2; }
+.title-sub { font-size:11px; color:#526C80; margin-top:2px; display:flex; align-items:center; gap:5px; }
+.profile-chip { background:rgba(13,124,140,0.11); color:#0A6A78; border:1px solid rgba(13,124,140,0.22); border-radius:999px; padding:4px 9px; font-size:11px; font-weight:650; display:flex; align-items:center; gap:4px; }
+.glass {
+  background: rgba(255,255,255,0.78);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.92);
+  box-shadow: 0 8px 24px rgba(15,39,60,0.06), 0 1px 2px rgba(15,39,60,0.04);
+  border-radius: 22px;
+}
+.hero { padding: 12px 13px 10px; display:flex; flex-direction:column; gap:8px; }
+.hero-top { display:flex; align-items:center; justify-content:space-between; }
+.status-row { display:flex; align-items:center; gap:8px; }
+.dot-live { width:10px; height:10px; border-radius:50%; background:#10B981; box-shadow:0 0 0 4px rgba(16,185,129,0.20); }
+.status-txt { font-size:17px; font-weight:780; color:#0B1E2D; }
+.status-meta { font-size:11px; color:#4D677B; margin-top:1px; }
+.switch-on { width:54px; height:31px; border-radius:999px; background:linear-gradient(135deg,#0D8A9C,#0E6E8A); padding:3px; display:flex; justify-content:flex-end; align-items:center; box-shadow:0 4px 12px rgba(13,124,140,0.32); }
+.switch-knob { width:25px; height:25px; border-radius:50%; background:#fff; box-shadow:0 2px 5px rgba(0,0,0,0.18); }
+.addr-stack { display:flex; flex-direction:column; gap:6px; }
+.addr-pill { display:flex; align-items:center; justify-content:space-between; background:rgba(13,124,140,0.07); border:1px solid rgba(13,124,140,0.15); border-radius:13px; padding:7px 10px; }
+.addr-pill.web { background:rgba(59,130,246,0.07); border-color:rgba(59,130,246,0.16); }
+.addr-left { display:flex; align-items:center; gap:7px; min-width:0; }
+.proto-tag { font-size:9.5px; font-weight:750; padding:2px 6px; border-radius:6px; background:#0D7C8C; color:#fff; letter-spacing:0.3px; flex-shrink:0; }
+.proto-tag.web { background:#2563EB; }
+.url-txt { font-size:12.5px; font-weight:650; color:#0D2436; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.extra-tag { font-size:10px; color:#0D7C8C; font-weight:600; flex-shrink:0; margin-left:4px; }
+.copy-ic { width:24px; height:24px; border-radius:8px; background:rgba(255,255,255,0.85); color:#0D7C8C; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.copy-ic svg { width:13px; height:13px; }
+.metrics-bar { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; }
+.m-cell { background:rgba(241,247,251,0.92); border:1px solid rgba(15,39,60,0.05); border-radius:12px; padding:6px 6px; }
+.m-lbl { font-size:10px; color:#5B7487; font-weight:500; }
+.m-val { font-size:11.2px; font-weight:750; color:#0B2032; margin-top:1.5px; white-space:nowrap; }
+.m-val.up { color:#059669; }
+.m-val.dn { color:#0284C7; }
+.recent-line { font-size:11px; color:#4D677B; display:flex; align-items:center; justify-content:space-between; padding:0 2px; }
+.recent-file { color:#0F293D; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:215px; }
+.sec-hd { font-size:11.5px; font-weight:700; color:#506A7E; padding:0 4px; display:flex; justify-content:space-between; align-items:center; }
+.tools-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; }
+.tool-btn {
+  background:rgba(255,255,255,0.78); border:1px solid rgba(255,255,255,0.94);
+  box-shadow:0 4px 12px rgba(15,39,60,0.045); border-radius:15px;
+  padding:6.5px 4px 6px; display:flex; flex-direction:column; align-items:center; gap:4px; position:relative;
+}
+.tool-ic { width:32px; height:32px; border-radius:11px; display:flex; align-items:center; justify-content:center; }
+.tool-ic svg { width:17px; height:17px; }
+.tool-lbl { font-size:10.8px; font-weight:650; color:#182F42; white-space:nowrap; }
+.badge-dot { position:absolute; top:5px; right:6px; font-size:9px; font-weight:700; background:#0D7C8C; color:#fff; padding:0 4.5px; border-radius:99px; line-height:14px; }
+.list-card { padding: 4px 12px; border-radius:18px; }
+.row { display:flex; align-items:center; justify-content:space-between; padding:6px 0; border-bottom:1px solid rgba(15,39,60,0.06); gap:8px; }
+.row:last-child { border-bottom:none; }
+.row-l { display:flex; align-items:center; gap:10px; min-width:0; }
+.row-ic { width:30px; height:30px; border-radius:9px; background:rgba(13,124,140,0.10); color:#0D7C8C; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.row-ic svg { width:16px; height:16px; }
+.row-t { font-size:13px; font-weight:650; color:#0F2233; line-height:1.25; }
+.row-s { font-size:10.8px; color:#5A7488; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:215px; }
+.mini-sw { width:38px; height:22px; border-radius:999px; background:#0D7C8C; padding:2px; display:flex; justify-content:flex-end; align-items:center; flex-shrink:0; }
+.mini-sw i { width:18px; height:18px; border-radius:50%; background:#fff; display:block; }
+.chev { width:16px; height:16px; color:#8AA1B2; flex-shrink:0; }
+.footer-bar { display:flex; gap:8px; }
+.footer-pill { flex:1; background:rgba(255,255,255,0.68); border:1px solid rgba(255,255,255,0.9); border-radius:13px; padding:6px 10px; display:flex; align-items:center; justify-content:center; gap:6px; font-size:11.6px; font-weight:650; color:#2E4A60; }
+.footer-pill svg { width:15px; height:15px; color:#0D7C8C; }
+</style></head><body>
+<div class="mesh1"></div><div class="mesh2"></div>
+
+    <div style="height:34px;padding:10px 20px 0;display:flex;align-items:center;justify-content:space-between;color:#0F1F2E;font-size:12px;font-weight:600;position:relative;z-index:5;">
+      <span class="mono" style="letter-spacing:0.2px;">10:08</span>
+      <div style="display:flex;align-items:center;gap:7px;">
+        <span style="width:14px;height:14px;display:inline-flex;"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 7.5a11 11 0 0 1 15 0M5.5 10.7a6.8 6.8 0 0 1 9 0M8.5 13.9a2.5 2.5 0 0 1 3 0"/><circle cx="10" cy="16.2" r="1" fill="currentColor" stroke="none"/></svg></span>
+        <span class="mono" style="font-size:11px;font-weight:700;">5G</span>
+        <div style="display:flex;align-items:center;gap:2px;">
+          <div style="width:21px;height:11px;border:1.4px solid #0F1F2E;border-radius:3px;padding:1.5px;display:flex;align-items:center;">
+            <div style="width:84%;height:100%;background:#0F1F2E;border-radius:1.2px;"></div>
+          </div>
+          <div style="width:1.8px;height:4.5px;background:#0F1F2E;border-radius:0 1px 1px 0;opacity:0.7;"></div>
+        </div>
+      </div>
+    </div>
+    
+<div class="wrap">
+  <div class="topbar">
+    <div class="title-grp">
+      <h1>文件传输协议服务器免费版</h1>
+      <div class="title-sub"><span>Wi-Fi · 局域网就绪</span><span>·</span><span class="mono">FTPS 已启用</span></div>
+    </div>
+    <div class="profile-chip"><span>●</span><span>家庭高速读写</span></div>
+  </div>
+
+  <div class="glass hero">
+    <div class="hero-top">
+      <div class="status-row">
+        <div class="dot-live"></div>
+        <div>
+          <div class="status-txt">服务器运行中</div>
+          <div class="status-meta">在线 2 台设备 · 点击地址即可复制</div>
+        </div>
+      </div>
+      <div class="switch-on"><div class="switch-knob"></div></div>
+    </div>
+
+    <div class="addr-stack">
+      <div class="addr-pill">
+        <div class="addr-left">
+          <span class="proto-tag">FTP</span>
+          <span class="url-txt mono">ftp://192.168.1.108:2121/</span>
+          <span class="extra-tag">+2</span>
+        </div>
+        <div class="copy-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></div>
+      </div>
+      <div class="addr-pill web">
+        <div class="addr-left">
+          <span class="proto-tag web">WEB</span>
+          <span class="url-txt mono">http://192.168.1.108:8080/</span>
+        </div>
+        <div class="copy-ic" style="color:#2563EB;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></div>
+      </div>
+    </div>
+
+    <div class="metrics-bar">
+      <div class="m-cell"><div class="m-lbl">实时上传</div><div class="m-val up mono">↑ 18.4 MB/s</div></div>
+      <div class="m-cell"><div class="m-lbl">实时下载</div><div class="m-val dn mono">↓ 6.2 MB/s</div></div>
+      <div class="m-cell"><div class="m-lbl">本次累计</div><div class="m-val mono">1.42 GB</div></div>
+    </div>
+    <div class="recent-line">
+      <span class="recent-file">最近接收：产品发布会素材_4K.mp4</span>
+      <span style="color:#0D7C8C;font-weight:650;">管理设备 ›</span>
+    </div>
+  </div>
+
+  <div class="sec-hd"><span>快捷工具</span><span style="font-weight:500;color:#6E8799;">7 项能力</span></div>
+  <div class="tools-grid">
+    <div class="tool-btn"><div class="tool-ic" style="background:#E0F4F7;color:#0A7B8C;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v3h-3M14 20h7M20 20v-1"/></svg></div><div class="tool-lbl">扫码连接</div></div>
+    <div class="tool-btn"><span class="badge-dot">1</span><div class="tool-ic" style="background:#FEF3E2;color:#C26A0A;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="18.5" cy="11.5" r="3"/><path d="M18.5 10v1.6l1.1.8"/></svg></div><div class="tool-lbl">临时访客</div></div>
+    <div class="tool-btn"><span class="badge-dot" style="background:#2563EB;">24</span><div class="tool-ic" style="background:#E8F0FE;color:#2563EB;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3.5 2"/></svg></div><div class="tool-lbl">传输历史</div></div>
+    <div class="tool-btn"><div class="tool-ic" style="background:#E6F7EF;color:#059669;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/><path d="M6.5 7l1 12.5A2 2 0 0 0 9.5 21h5a2 2 0 0 0 2-1.5L17.5 7"/><path d="M10 11.5v5M14 11.5v5"/></svg></div><div class="tool-lbl">回收站</div></div>
+    <div class="tool-btn"><div class="tool-ic" style="background:#F1ECFE;color:#6D4AE8;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2.2"/><path d="M9 4.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 4.5V6H9V4.5z"/><path d="M9.5 11h5M9.5 15h3.5"/></svg></div><div class="tool-lbl">局域网剪贴板</div></div>
+    <div class="tool-btn"><div class="tool-ic" style="background:#E5F3F5;color:#0F766E;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="11" cy="18" r="2" fill="currentColor"/></svg></div><div class="tool-lbl">场景方案</div></div>
+    <div class="tool-btn" style="grid-column:span 2;flex-direction:row;justify-content:center;gap:8px;padding:8px 10px;">
+      <div class="tool-ic" style="background:#E6F7EF;color:#047857;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3.2v5.3c0 4.8-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.7-7.5-9.5V6.2L12 3z"/><path d="M8.8 12.3l2.2 2.2 4.3-4.5"/></svg></div>
+      <div style="text-align:left;"><div class="tool-lbl">后台保活与体检</div><div style="font-size:9.8px;color:#047857;font-weight:600;">4/4 项状态良好</div></div>
+    </div>
+  </div>
+
+  <div class="glass list-card">
+    <div class="row">
+      <div class="row-l"><div class="row-ic" style="background:rgba(37,99,235,0.1);color:#2563EB;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18"/></svg></div>
+        <div><div class="row-t">网页版文件管理与剪贴板</div><div class="row-s">浏览器免装客户端直传 · 端口 8080</div></div></div>
+      <div class="mini-sw"><i></i></div>
+    </div>
+    <div class="row">
+      <div class="row-l"><div class="row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8.5-3 8.5h18s-3-1.5-3-8.5"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        <div><div class="row-t">常驻服务通知</div><div class="row-s">已授权 · 通知栏支持复制地址与停服</div></div></div>
+      <div class="mini-sw"><i></i></div>
+    </div>
+    <div class="row">
+      <div class="row-l"><div class="row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M21.5 20a5.5 5.5 0 0 0-4-5.2"/></svg></div>
+        <div><div class="row-t">用户与权限管理</div><div class="row-s">haoke（读写全部）· 1 个临时访客</div></div></div>
+      <div class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div>
+    </div>
+    <div class="row">
+      <div class="row-l"><div class="row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4.6l2 2.4H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg></div>
+        <div><div class="row-t">共享存储目录</div><div class="row-s">完整文件访问（全部内部存储）</div></div></div>
+      <div class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div>
+    </div>
+    <div class="row">
+      <div class="row-l"><div class="row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+        <div><div class="row-t">高级设置与安全</div><div class="row-s">端口 2121 · UTF-8 · 不限速 · FTPS 就绪</div></div></div>
+      <div class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div>
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    <div class="footer-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 0 1 5 .8c0 1.7-2.5 2.1-2.5 3.7"/><circle cx="12" cy="17.2" r=".8" fill="currentColor" stroke="none"/></svg><span>使用帮助</span></div>
+    <div class="footer-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg><span>关于与开源许可</span></div>
+  </div>
+</div>
+<div style="position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:108px;height:4px;border-radius:99px;background:rgba(15,31,46,0.20);z-index:10;"></div>
+</body></html>

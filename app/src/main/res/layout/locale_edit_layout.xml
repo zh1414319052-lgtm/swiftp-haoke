@@ -9,7 +9,7 @@
         android:layout_width="wrap_content"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:text="Set FTP Server state:" />
+        android:text="@string/tasker_set_state_prompt" />
 
     <RadioGroup
         android:id="@+id/radio_server_state_group"
@@ -25,7 +25,7 @@
             android:layout_height="wrap_content"
             android:layout_margin="3dp"
             android:checked="true"
-            android:text="Running" />
+            android:text="@string/tasker_state_running_option" />
 
         <RadioButton
             android:id="@+id/radio_server_stopped"
@@ -33,7 +33,7 @@
             android:layout_height="wrap_content"
             android:layout_margin="3dp"
             android:checked="false"
-            android:text="Stopped" />
+            android:text="@string/tasker_state_stopped_option" />
 
     </RadioGroup>
 </LinearLayout>

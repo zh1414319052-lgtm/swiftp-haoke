@@ -18,7 +18,7 @@ along with SwiFTP.  If not, see <http://www.gnu.org/licenses/>.
 */
 package be.ppareit.swiftp.gui
 
-import android.app.AlertDialog
+import androidx.appcompat.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent

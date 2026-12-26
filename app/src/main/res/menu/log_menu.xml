@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_log_copy"
+        android:icon="@drawable/ic_copy"
+        android:orderInCategory="10"
+        android:title="@string/log_copy"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/action_log_clear"
+        android:icon="@drawable/ic_delete"
+        android:orderInCategory="20"
+        android:title="@string/clear"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/action_log_toggle_logcat"
+        android:orderInCategory="30"
+        android:title="@string/display_logcat"
+        app:showAsAction="never" />
+
+</menu>

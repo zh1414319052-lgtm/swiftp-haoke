@@ -1,45 +1,72 @@
-<!-- Logo of ic_qs_ftp_server -->
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <group
-        android:scaleX="3.125"
-        android:scaleY="3.125"
-        android:translateX="16.25"
-        android:translateY="16.25">
+    <!-- Subtle circular halo inside 66dp safe zone -->
+    <path
+        android:fillColor="#14FFFFFF"
+        android:pathData="M54,24 A30,30 0 1,1 53.99,24 Z" />
 
-        <path
-            android:pathData="M2.87,10.53A9.95,9.95 0,0 1,10.53,2.87"
-            android:strokeColor="#FFFFFF"
-            android:strokeWidth="1.9" />
+    <!-- Subtle drop shadow plate -->
+    <path
+        android:fillColor="#4005303E"
+        android:pathData="M40.5,43.5 L67.5,43.5 A10.5,10.5 0 0,1 78,54 L78,67.5 A10.5,10.5 0 0,1 67.5,78 L40.5,78 A10.5,10.5 0 0,1 30,67.5 L30,54 A10.5,10.5 0 0,1 40.5,43.5 Z" />
 
-        <path
-            android:pathData="M6.34,11.27A6.4,6.4 0,0 1,11.27,6.34"
-            android:strokeColor="#FFFFFF"
-            android:strokeWidth="2.2" />
+    <!-- Wi-Fi broadcast arcs (clean separation above frosted card) -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M40.5,32.5 A19,19 0 0,1 67.5,32.5"
+        android:strokeColor="#B7F4FA"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.2" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M45.8,37.2 A11.8,11.8 0 0,1 62.2,37.2"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.2" />
 
-        <group
-            android:rotation="-45"
-            android:translateX="15.55"
-            android:translateY="15.55">
+    <!-- Frosted Glass Server Card (50x34dp centered within 52% safe zone) -->
+    <path android:pathData="M39.5,41.5 L68.5,41.5 A10.5,10.5 0 0,1 79,52 L79,65 A10.5,10.5 0 0,1 68.5,75.5 L39.5,75.5 A10.5,10.5 0 0,1 29,65 L29,52 A10.5,10.5 0 0,1 39.5,41.5 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="30"
+                android:startY="41"
+                android:endX="78"
+                android:endY="76">
+                <item android:offset="0.0" android:color="#F7FFFFFF"/>
+                <item android:offset="1.0" android:color="#E0DDF4F8"/>
+            </gradient>
+        </aapt:attr>
+    </path>
 
-            <path
-                android:fillColor="#FFFFFF"
-                android:pathData="M-5.06,-0.6A5.1,5.1 0,0 1,5.06,-0.6Z
-                    M-1.87,-2.18a0.55,0.55 0,1 0,-1.1,0a0.55,0.55 0,1 0,1.1,0Z
-                    M2.97,-2.18a0.55,0.55 0,1 0,-1.1,0a0.55,0.55 0,1 0,1.1,0Z
-                    M-5.1,0A5.1,5.1 0,0 0,5.1,0Z
-                    M5.88,0.93V-2.44A1.16,1.16 0,0 1,8.2,-2.44V0.93Z
-                    M-8.2,0.93V-2.44A1.16,1.16 0,0 1,-5.88,-2.44V0.93Z" />
+    <!-- Specular inner rim -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M39.5,42.2 L68.5,42.2 A9.8,9.8 0 0,1 78.3,52 L78.3,65 A9.8,9.8 0 0,1 68.5,74.8 L39.5,74.8 A9.8,9.8 0 0,1 29.7,65 L29.7,52 A9.8,9.8 0 0,1 39.5,42.2 Z"
+        android:strokeColor="#E6FFFFFF"
+        android:strokeWidth="1.2" />
 
-            <path
-                android:pathData="M2.6,-3.5L4.23,-5.08M-2.6,-3.5L-4.23,-5.08"
-                android:strokeColor="#FFFFFF"
-                android:strokeLineCap="round"
-                android:strokeWidth="0.55" />
-        </group>
-    </group>
+    <!-- Upload Arrow (Emerald Mint) -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M45,67.5 L45,49.5 M39,55.2 L45,49.2 L51,55.2"
+        android:strokeColor="#08A674"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4.2" />
+
+    <!-- Download Arrow (Ocean Blue) -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M63,49.5 L63,67.5 M57,61.8 L63,67.8 L69,61.8"
+        android:strokeColor="#0A6F8E"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4.2" />
 </vector>

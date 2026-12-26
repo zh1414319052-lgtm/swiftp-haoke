@@ -21,12 +21,10 @@ along with SwiFTP.  If not, see <http://www.gnu.org/licenses/>.
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:key="preference_screen">
 
-    <SwitchPreference
-        android:defaultValue="false"
-        android:key="running_switch"
-        android:summary="@string/running_summary_stopped"
-        android:title="@string/running_label"
-        app:iconSpaceReserved="false" />
+    <!-- Upgraded server status dashboard card (Switch, URLs, live speed/clients, quick tools) -->
+    <be.ppareit.swiftp.gui.ServerDashboardPreference
+        android:key="server_dashboard" />
+
     <!-- Shown only while something is wrong, see PreferenceFragment -->
     <Preference
         android:key="server_problem"
@@ -35,6 +33,15 @@ along with SwiFTP.  If not, see <http://www.gnu.org/licenses/>.
         android:title="@string/server_problem_label"
         app:iconSpaceReserved="false"
         app:isPreferenceVisible="false" />
+
+    <!-- Optional Companion Web File Manager + LAN Clipboard switch right on main screen -->
+    <SwitchPreferenceCompat
+        android:defaultValue="false"
+        android:key="enable_web_companion"
+        android:summary="@string/web_companion_summary"
+        android:title="@string/web_companion_title"
+        app:iconSpaceReserved="false" />
+
     <!-- Not persisted, the checked state is read from the system -->
     <CheckBoxPreference
         android:key="show_server_notification"
@@ -42,6 +49,7 @@ along with SwiFTP.  If not, see <http://www.gnu.org/licenses/>.
         android:summary="@string/show_server_notification_summary"
         android:title="@string/show_server_notification"
         app:iconSpaceReserved="false" />
+
     <Preference
         android:key="market_version"
         android:summary="@string/market_version_summary"
@@ -75,26 +83,44 @@ along with SwiFTP.  If not, see <http://www.gnu.org/licenses/>.
                     android:defaultValue="@string/portnumber_default"
                     android:inputType="number"
                     android:key="portNum"
-                    android:title="@string/port_number_label" />
+                    android:title="@string/port_number_label" 
+                    app:iconSpaceReserved="false" />
 
                 <EditTextPreference
                     android:defaultValue="@string/portnumber_default_pasv_low"
                     android:inputType="number"
                     android:key="portRangePasvLow"
-                    android:title="@string/port_number_label_data_low" />
+                    android:title="@string/port_number_label_data_low" 
+                    app:iconSpaceReserved="false" />
 
                 <EditTextPreference
                     android:defaultValue="@string/portnumber_default_pasv_high"
                     android:inputType="number"
                     android:key="portRangePasvHigh"
-                    android:title="@string/port_number_label_data_high" />
+                    android:title="@string/port_number_label_data_high" 
+                    app:iconSpaceReserved="false" />
 
                 <EditTextPreference
                     android:defaultValue="@string/portnumber_default_implicit"
                     android:dependency="enableImplicitPort"
                     android:inputType="number"
                     android:key="portNumImplicit"
-                    android:title="@string/port_number_label_implicit" />
+                    android:title="@string/port_number_label_implicit" 
+                    app:iconSpaceReserved="false" />
+
+                <EditTextPreference
+                    android:defaultValue="8080"
+                    android:inputType="number"
+                    android:key="web_companion_port"
+                    android:title="@string/web_companion_port_title" 
+                    app:iconSpaceReserved="false" />
+
+                <EditTextPreference
+                    android:defaultValue=""
+                    android:key="external_pasv_host"
+                    android:summary="@string/external_pasv_host_summary"
+                    android:title="@string/external_pasv_host_title" 
+                    app:iconSpaceReserved="false" />
 
             </PreferenceCategory>
 
@@ -103,13 +129,72 @@ along with SwiFTP.  If not, see <http://www.gnu.org/licenses/>.
                 app:iconSpaceReserved="false">
 
                 <ListPreference
+                    android:defaultValue="UTF-8"
+                    android:dialogTitle="@string/encoding_title"
+                    android:entries="@array/pref_list_encoding_titles"
+                    android:entryValues="@array/pref_list_encoding_values"
+                    android:key="filename_encoding"
+                    android:title="@string/encoding_title"
+                    app:useSimpleSummaryProvider="true" 
+                    app:iconSpaceReserved="false" />
+
+                <ListPreference
+                    android:defaultValue="0"
+                    android:dialogTitle="@string/speed_limit_title"
+                    android:entries="@array/pref_list_speed_limit_titles"
+                    android:entryValues="@array/pref_list_speed_limit_values"
+                    android:key="transfer_speed_limit_kbps"
+                    android:title="@string/speed_limit_title"
+                    app:useSimpleSummaryProvider="true" 
+                    app:iconSpaceReserved="false" />
+
+                <CheckBoxPreference
+                    android:defaultValue="false"
+                    android:key="enable_trash_protection"
+                    android:summary="@string/trash_protection_summary"
+                    android:title="@string/trash_protection_title" 
+                    app:iconSpaceReserved="false" />
+
+                <CheckBoxPreference
+                    android:defaultValue="true"
+                    android:key="auto_media_scan"
+                    android:summary="@string/auto_media_scan_summary"
+                    android:title="@string/auto_media_scan_title" 
+                    app:iconSpaceReserved="false" />
+
+                <ListPreference
                     android:defaultValue="never"
                     android:dialogTitle="@string/keep_awake_title"
                     android:entries="@array/pref_list_keep_awake_titles"
                     android:entryValues="@array/pref_list_keep_awake_values"
                     android:key="keep_awake"
                     android:title="@string/keep_awake_title"
-                    app:useSimpleSummaryProvider="true" />
+                    app:useSimpleSummaryProvider="true" 
+                    app:iconSpaceReserved="false" />
+
+                <ListPreference
+                    android:defaultValue="0"
+                    android:dialogTitle="@string/idle_stop_title"
+                    android:entries="@array/pref_list_idle_stop_titles"
+                    android:entryValues="@array/pref_list_idle_stop_values"
+                    android:key="idle_auto_stop_minutes"
+                    android:title="@string/idle_stop_title"
+                    app:useSimpleSummaryProvider="true" 
+                    app:iconSpaceReserved="false" />
+
+                <CheckBoxPreference
+                    android:defaultValue="false"
+                    android:key="auto_stop_on_network_change"
+                    android:summary="@string/auto_stop_network_summary"
+                    android:title="@string/auto_stop_network_title" 
+                    app:iconSpaceReserved="false" />
+
+                <CheckBoxPreference
+                    android:defaultValue="false"
+                    android:key="start_on_boot"
+                    android:summary="@string/start_on_boot_summary"
+                    android:title="@string/start_on_boot_title" 
+                    app:iconSpaceReserved="false" />
 
                 <ListPreference
                     android:defaultValue="system"
@@ -118,7 +203,35 @@ along with SwiFTP.  If not, see <http://www.gnu.org/licenses/>.
                     android:entryValues="@array/pref_list_theme_values"
                     android:key="theme"
                     android:title="@string/theme_title"
-                    app:useSimpleSummaryProvider="true" />
+                    app:useSimpleSummaryProvider="true" 
+                    app:iconSpaceReserved="false" />
+
+            </PreferenceCategory>
+
+            <PreferenceCategory
+                android:title="@string/filter_section_title"
+                app:iconSpaceReserved="false">
+
+                <CheckBoxPreference
+                    android:defaultValue="false"
+                    android:key="hide_dot_files"
+                    android:summary="@string/hide_dot_files_summary"
+                    android:title="@string/hide_dot_files_title" 
+                    app:iconSpaceReserved="false" />
+
+                <CheckBoxPreference
+                    android:defaultValue="false"
+                    android:key="hide_android_dir"
+                    android:summary="@string/hide_android_dir_summary"
+                    android:title="@string/hide_android_dir_title" 
+                    app:iconSpaceReserved="false" />
+
+                <EditTextPreference
+                    android:defaultValue=""
+                    android:key="excluded_path_patterns"
+                    android:summary="@string/excluded_patterns_summary"
+                    android:title="@string/excluded_patterns_title" 
+                    app:iconSpaceReserved="false" />
 
             </PreferenceCategory>
 
@@ -129,11 +242,13 @@ along with SwiFTP.  If not, see <http://www.gnu.org/licenses/>.
                 <CheckBoxPreference
                     android:defaultValue="@string/enableLogging_default"
                     android:key="enable_logging"
-                    android:title="@string/enable_logging" />
+                    android:title="@string/enable_logging" 
+                    app:iconSpaceReserved="false" />
 
                 <Preference
                     android:key="logs"
-                    android:title="@string/manage_log_label" />
+                    android:title="@string/manage_log_label" 
+                    app:iconSpaceReserved="false" />
 
             </PreferenceCategory>
 
@@ -142,20 +257,19 @@ along with SwiFTP.  If not, see <http://www.gnu.org/licenses/>.
                 android:title="@string/ftps_title"
                 app:iconSpaceReserved="false">
 
+                <Preference
+                    android:key="generate_self_signed_cert"
+                    android:summary="@string/cert_generate_summary"
+                    android:title="@string/cert_generate_title" 
+                    app:iconSpaceReserved="false" />
+
                 <CheckBoxPreference
                     android:defaultValue="false"
                     android:drawableStart="@drawable/ic_shared_dir"
                     android:drawableLeft="@drawable/ic_shared_dir"
                     android:key="enableImplicitPort"
-                    android:title="@string/enable_tls_implicit" />
-
-                <!-- SSL not tested at all so leaving commented and fully disabled -->
-                <!-- <CheckBoxPreference
-                     android:defaultValue="false"
-                     android:drawableStart="@drawable/ic_shared_dir"
-                     android:drawableLeft="@drawable/ic_shared_dir"
-                     android:key="enableSsl"
-                     android:title="@string/enable_ssl" />-->
+                    android:title="@string/enable_tls_implicit" 
+                    app:iconSpaceReserved="false" />
 
                 <CheckBoxPreference
                     android:defaultValue="false"
@@ -163,7 +277,8 @@ along with SwiFTP.  If not, see <http://www.gnu.org/licenses/>.
                     android:drawableLeft="@drawable/ic_shared_dir"
                     android:key="disablePlainPort"
                     android:summary="@string/implicit_only_summary"
-                    android:title="@string/disable_plain_port" />
+                    android:title="@string/disable_plain_port" 
+                    app:iconSpaceReserved="false" />
 
                 <CheckBoxPreference
                     android:defaultValue="false"
@@ -171,46 +286,53 @@ along with SwiFTP.  If not, see <http://www.gnu.org/licenses/>.
                     android:drawableLeft="@drawable/ic_shared_dir"
                     android:key="disablePlainNotExplicit"
                     android:summary="@string/implicit_explicit_only_summary"
-                    android:title="@string/disable_plain_not_explicit" />
+                    android:title="@string/disable_plain_not_explicit" 
+                    app:iconSpaceReserved="false" />
 
                 <CheckBoxPreference
                     android:defaultValue="false"
                     android:drawableStart="@drawable/ic_shared_dir"
                     android:drawableLeft="@drawable/ic_shared_dir"
                     android:key="certKeyStore"
-                    android:title="@string/cert_keystore" />
+                    android:title="@string/cert_keystore" 
+                    app:iconSpaceReserved="false" />
 
                 <CheckBoxPreference
                     android:defaultValue="false"
                     android:drawableStart="@drawable/ic_shared_dir"
                     android:drawableLeft="@drawable/ic_shared_dir"
                     android:key="certTrustStore"
-                    android:title="@string/cert_trust_store" />
+                    android:title="@string/cert_trust_store" 
+                    app:iconSpaceReserved="false" />
 
                 <EditTextPreference
                     android:defaultValue=""
                     android:inputType="textPassword"
                     android:key="certPassword"
-                    android:title="@string/cert_pass" />
+                    android:title="@string/cert_pass" 
+                    app:iconSpaceReserved="false" />
 
                 <CheckBoxPreference
                     android:defaultValue="false"
                     android:drawableStart="@drawable/ic_shared_dir"
                     android:drawableLeft="@drawable/ic_shared_dir"
                     android:key="certShowPassword"
-                    android:title="@string/cert_show_pass" />
+                    android:title="@string/cert_show_pass" 
+                    app:iconSpaceReserved="false" />
 
                 <CheckBoxPreference
                     android:defaultValue="false"
                     android:drawableStart="@drawable/ic_shared_dir"
                     android:drawableLeft="@drawable/ic_shared_dir"
                     android:key="useClientCert"
-                    android:title="@string/cert_use_client" />
+                    android:title="@string/cert_use_client" 
+                    app:iconSpaceReserved="false" />
 
                 <MultiSelectListPreference
                     android:dialogTitle="@string/tls_limit_protocols_title"
                     android:key="limitTLSProtocols"
-                    android:title="@string/tls_limit_protocols_title" />
+                    android:title="@string/tls_limit_protocols_title" 
+                    app:iconSpaceReserved="false" />
 
             </PreferenceCategory>
 
@@ -218,59 +340,95 @@ along with SwiFTP.  If not, see <http://www.gnu.org/licenses/>.
                 android:title="@string/security_section_title"
                 app:iconSpaceReserved="false">
 
+                <ListPreference
+                    android:defaultValue="off"
+                    android:dialogTitle="@string/connection_alert_title"
+                    android:entries="@array/pref_list_connection_alert_titles"
+                    android:entryValues="@array/pref_list_connection_alert_values"
+                    android:key="connection_alert_mode"
+                    android:title="@string/connection_alert_title"
+                    app:useSimpleSummaryProvider="true" 
+                    app:iconSpaceReserved="false" />
+
                 <MultiSelectListPreference
                     android:dialogTitle="@string/ip_list_title"
                     android:key="ip_list"
-                    android:title="@string/ip_list_title" />
+                    android:title="@string/ip_list_title" 
+                    app:iconSpaceReserved="false" />
 
                 <EditTextPreference
                     android:defaultValue=""
                     android:hint="000.111.0.*"
                     android:inputType="text"
                     android:key="manuallyAddIP"
-                    android:title="@string/manually_add_ip" />
+                    android:title="@string/manually_add_ip" 
+                    app:iconSpaceReserved="false" />
 
                 <CheckBoxPreference
                     android:defaultValue="false"
                     android:drawableStart="@drawable/ic_shared_dir"
                     android:drawableLeft="@drawable/ic_shared_dir"
                     android:key="clearUnusedIPs"
-                    android:title="@string/clear_unused_ips" />
+                    android:title="@string/clear_unused_ips" 
+                    app:iconSpaceReserved="false" />
 
                 <CheckBoxPreference
                     android:defaultValue="false"
                     android:drawableStart="@drawable/ic_shared_dir"
                     android:drawableLeft="@drawable/ic_shared_dir"
                     android:key="denyUntilAllowed"
-                    android:title="@string/deny_until_allowed" />
+                    android:title="@string/deny_until_allowed" 
+                    app:iconSpaceReserved="false" />
 
                 <CheckBoxPreference
                     android:defaultValue="false"
                     android:drawableStart="@drawable/ic_shared_dir"
                     android:drawableLeft="@drawable/ic_shared_dir"
                     android:key="denyOnFailedLogins"
-                    android:title="@string/deny_on_failed_logins" />
+                    android:title="@string/deny_on_failed_logins" 
+                    app:iconSpaceReserved="false" />
 
                 <CheckBoxPreference
                     android:defaultValue="false"
                     android:drawableStart="@drawable/ic_shared_dir"
                     android:drawableLeft="@drawable/ic_shared_dir"
                     android:key="disableBanner"
-                    android:title="@string/disable_banner_title" />
+                    android:title="@string/disable_banner_title" 
+                    app:iconSpaceReserved="false" />
 
                 <CheckBoxPreference
                     android:defaultValue="false"
                     android:drawableStart="@drawable/ic_shared_dir"
                     android:drawableLeft="@drawable/ic_shared_dir"
                     android:key="disableFeat"
-                    android:title="@string/disable_feat_title" />
+                    android:title="@string/disable_feat_title" 
+                    app:iconSpaceReserved="false" />
 
                 <CheckBoxPreference
                     android:defaultValue="false"
                     android:drawableStart="@drawable/ic_shared_dir"
                     android:drawableLeft="@drawable/ic_shared_dir"
                     android:key="disableSyst"
-                    android:title="@string/disable_syst_title" />
+                    android:title="@string/disable_syst_title" 
+                    app:iconSpaceReserved="false" />
+
+            </PreferenceCategory>
+
+            <PreferenceCategory
+                android:title="@string/backup_section_title"
+                app:iconSpaceReserved="false">
+
+                <Preference
+                    android:key="backup_export_config"
+                    android:summary="@string/backup_export_summary"
+                    android:title="@string/backup_export_title" 
+                    app:iconSpaceReserved="false" />
+
+                <Preference
+                    android:key="backup_import_config"
+                    android:summary="@string/backup_import_summary"
+                    android:title="@string/backup_import_title" 
+                    app:iconSpaceReserved="false" />
 
             </PreferenceCategory>
 
@@ -284,10 +442,12 @@ along with SwiFTP.  If not, see <http://www.gnu.org/licenses/>.
         app:iconSpaceReserved="false">
         <Preference
             android:key="help"
-            android:title="@string/help_label" />
+            android:title="@string/help_label" 
+                    app:iconSpaceReserved="false" />
         <Preference
             android:key="about"
-            android:title="@string/about_label" />
+            android:title="@string/about_label" 
+                    app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
 </PreferenceScreen>

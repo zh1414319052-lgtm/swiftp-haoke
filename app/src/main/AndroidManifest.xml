@@ -37,6 +37,8 @@ along with SwiFTP.  If not, see <http://www.gnu.org/licenses/>.
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Optional boot auto-start (default OFF; active only when user explicitly enables it) -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <queries>
         <!-- Tasker/Locale integration, Tell tasker we start/stop -->
@@ -113,6 +115,40 @@ along with SwiFTP.  If not, see <http://www.gnu.org/licenses/>.
             android:name=".gui.AllowedFoldersActivity"
             android:configChanges="screenSize|orientation"
             android:parentActivityName=".gui.MainActivity" />
+
+        <activity
+            android:name=".gui.TransferHistoryActivity"
+            android:parentActivityName=".gui.MainActivity" />
+
+        <activity
+            android:name=".gui.TrashActivity"
+            android:parentActivityName=".gui.MainActivity" />
+
+        <activity
+            android:name=".gui.HealthCheckActivity"
+            android:parentActivityName=".gui.MainActivity" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <receiver
+            android:name=".BootCompletedReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".utils.DeviceApprovalReceiver"
+            android:exported="false" />
 
         <service
             android:name="be.ppareit.swiftp.FsService"

@@ -5,6 +5,7 @@ package be.ppareit.swiftp.gui;
 import android.content.BroadcastReceiver;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.res.Resources;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -21,11 +22,20 @@ import java.net.InetAddress;
 import be.ppareit.swiftp.FsService;
 import be.ppareit.swiftp.FsSettings;
 import be.ppareit.swiftp.R;
+import be.ppareit.swiftp.utils.AppLanguageHelper;
 
 import static be.ppareit.android.BroadcastReceiverUtils.createBroadcastReceiver;
 
 @RequiresApi(api = Build.VERSION_CODES.N)
 public class FsTileService extends TileService {
+
+    private final AppLanguageHelper.LocalizedResourcesCache localizedResources =
+            new AppLanguageHelper.LocalizedResourcesCache();
+
+    @Override
+    public Resources getResources() {
+        return localizedResources.get(this, super.getResources());
+    }
 
     /** How long a failed start stays on the tile  */
     private static final long FAILURE_SHOWN_MS = 10_000;

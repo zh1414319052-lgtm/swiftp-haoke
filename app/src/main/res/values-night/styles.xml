@@ -1,6 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/glacial_primary</item>
+        <item name="colorOnPrimary">#07242A</item>
+        <item name="colorPrimaryContainer">@color/glacial_primary_chip_bg</item>
+        <item name="colorOnPrimaryContainer">@color/glacial_primary</item>
+        <item name="colorSecondary">@color/glacial_blue</item>
+        <item name="colorOnSecondary">#091A32</item>
+        <item name="colorSecondaryContainer">@color/glacial_blue_chip_bg</item>
+        <item name="colorOnSecondaryContainer">@color/glacial_blue</item>
+        <item name="colorAccent">@color/glacial_primary</item>
+        <item name="colorControlActivated">@color/glacial_primary</item>
+        <item name="colorControlHighlight">@color/glacial_ripple</item>
+
+        <item name="android:colorBackground">@color/glacial_bg_mid</item>
+        <item name="colorSurface">@color/glacial_surface_solid</item>
+        <item name="colorOnSurface">@color/glacial_ink_primary</item>
+        <item name="colorSurfaceVariant">@color/glacial_surface_inset</item>
+        <item name="colorOnSurfaceVariant">@color/glacial_ink_secondary</item>
+        <item name="colorSurfaceContainerLowest">@color/glacial_bg_mid</item>
+        <item name="colorSurfaceContainerLow">@color/glacial_surface_inset</item>
+        <item name="colorSurfaceContainer">@color/glacial_surface_solid</item>
+        <item name="colorSurfaceContainerHigh">@color/glacial_surface_solid</item>
+        <item name="colorSurfaceContainerHighest">@color/glacial_surface_solid</item>
+        <item name="colorOutline">@color/glacial_card_outer_border</item>
+        <item name="colorOutlineVariant">@color/glacial_divider</item>
+        <item name="elevationOverlayEnabled">false</item>
+
+        <item name="android:windowBackground">@drawable/bg_glacial_canvas</item>
+        <item name="android:statusBarColor">@color/glacial_bg_top</item>
+        <item name="android:navigationBarColor">@color/glacial_bg_bottom</item>
         <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
+        <item name="android:textColorPrimary">@color/glacial_ink_primary</item>
+        <item name="android:textColorSecondary">@color/glacial_ink_secondary</item>
+
+        <item name="alertDialogTheme">@style/GlacialAlertDialogOverlay</item>
+        <item name="materialAlertDialogTheme">@style/GlacialAlertDialogOverlay</item>
+        <item name="android:alertDialogTheme">@style/GlacialAlertDialogOverlay</item>
+        <item name="actionBarPopupTheme">@style/GlacialPopupOverlay</item>
+        <item name="popupMenuStyle">@style/GlacialPopupMenu</item>
+        <item name="actionOverflowMenuStyle">@style/GlacialPopupMenu</item>
+        <item name="switchStyle">@style/GlacialSwitch</item>
+        <item name="preferenceTheme">@style/GlacialPreferenceTheme</item>
+    </style>
+
+    <style name="GlacialPopupOverlay" parent="ThemeOverlay.Material3.Dark">
+        <item name="colorSurface">@color/glacial_surface_solid</item>
+        <item name="colorSurfaceContainer">@color/glacial_surface_solid</item>
+        <item name="colorSurfaceContainerHigh">@color/glacial_surface_solid</item>
+        <item name="colorPrimary">@color/glacial_primary</item>
+        <item name="colorControlActivated">@color/glacial_primary</item>
+        <item name="android:textColorPrimary">@color/glacial_ink_primary</item>
+        <item name="popupMenuStyle">@style/GlacialPopupMenu</item>
+        <item name="actionOverflowMenuStyle">@style/GlacialPopupMenu</item>
     </style>
 </resources>

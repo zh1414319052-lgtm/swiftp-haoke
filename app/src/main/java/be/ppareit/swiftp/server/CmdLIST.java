@@ -38,6 +38,7 @@ import net.vrallev.android.cat.Cat;
 import be.ppareit.swiftp.Util;
 import be.ppareit.swiftp.utils.AllowedFolders;
 import be.ppareit.swiftp.utils.FileUtil;
+import be.ppareit.swiftp.utils.PathFilter;
 
 public class CmdLIST extends CmdAbstractListing implements Runnable {
 
@@ -139,9 +140,9 @@ public class CmdLIST extends CmdAbstractListing implements Runnable {
         // This stuff is almost entirely based on his recommendations.
 
         String lastNamePart = file.getName();
-        // Many clients can't handle files containing these symbols
-        if (lastNamePart.contains("*") || lastNamePart.contains("/")) {
-            Cat.i("Filename omitted due to disallowed character");
+        // Many clients can't handle files containing these symbols, and respect visibility filters
+        if (lastNamePart.contains("*") || lastNamePart.contains("/") || PathFilter.isHiddenName(lastNamePart)) {
+            Cat.i("Filename omitted due to disallowed or filtered name");
             return null;
         } else {
             // The following line generates many calls in large directories

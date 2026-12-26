@@ -34,6 +34,7 @@ import java.net.InetAddress;
 import be.ppareit.swiftp.App;
 import be.ppareit.swiftp.FsService;
 import be.ppareit.swiftp.R;
+import be.ppareit.swiftp.utils.AppLanguageHelper;
 
 /**
  * Simple widget for FTP Server.
@@ -61,6 +62,7 @@ public class FsWidgetProvider extends AppWidgetProvider {
     }
 
     private static void updateWidget(Context context) {
+        Context localized = AppLanguageHelper.wrap(context);
         // depending on whether or not the server is running, choose correct properties
         final String action;
         final int drawable;
@@ -72,14 +74,14 @@ public class FsWidgetProvider extends AppWidgetProvider {
             InetAddress address = FsService.getLocalInetAddress();
             if (address == null) {
                 Cat.w("Unable to retrieve the local ip address");
-                text = "ERROR";
+                text = localized.getString(R.string.widget_error);
             } else {
                 text = address.getHostAddress();
             }
         } else {
             action = FsService.ACTION_REQUEST_START;
             drawable = R.drawable.widget_off;
-            text = context.getString(R.string.swiftp_name);
+            text = localized.getString(R.string.swiftp_name);
         }
         Intent startIntent = new Intent(App.getAppContext(), FsService.class);
         startIntent.setAction(action);

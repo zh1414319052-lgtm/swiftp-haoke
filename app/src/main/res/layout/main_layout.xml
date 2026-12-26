@@ -1,26 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true">
+    android:background="@drawable/bg_glacial_canvas"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
 
-    <androidx.appcompat.widget.Toolbar
+    <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/my_toolbar"
         android:layout_width="match_parent"
-        android:layout_height="?android:attr/actionBarSize"
-        android:background="?attr/colorPrimary"
-        android:elevation="4dp"
-        android:theme="@style/ThemeOverlay.AppCompat.ActionBar"
-        app:popupTheme="@style/ThemeOverlay.AppCompat.DayNight"/>
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/glacial_bg_top"
+        android:elevation="0dp"
+        android:visibility="gone"
+        app:navigationIconTint="@color/glacial_ink_primary"
+        app:popupTheme="@style/GlacialPopupOverlay"
+        app:titleTextAppearance="@style/GlacialToolbarTitle"
+        app:titleTextColor="@color/glacial_ink_primary" />
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/main_activity_fragment"
-        android:paddingTop="?android:attr/actionBarSize"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:name="be.ppareit.swiftp.gui.PreferenceFragment"
-        tools:layout="@android:layout/preference_category" />
+        android:layout_height="0dp"
+        android:layout_weight="1" />
 
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+</LinearLayout>

@@ -22,8 +22,20 @@ android {
         applicationId "be.ppareit.swiftp"
         minSdkVersion 23
         targetSdkVersion 36
-        versionCode 30902
-        versionName "3.9.2"
+        versionCode 3090210
+        versionName "3.9.2-haoke.1"
+        resourceConfigurations += ["en", "zh", "zh-rCN", "zh-rTW", "zh-rHK", "zh-rMO", "zh-rSG", "b+zh+Hans", "b+zh+Hant"]
+    }
+    signingConfigs {
+        haokeRelease {
+            def envStore = System.getenv("HAOKE_STORE_FILE")
+            if (envStore != null && !envStore.isEmpty()) {
+                storeFile file(envStore)
+                storePassword System.getenv("HAOKE_STORE_PASS")
+                keyAlias System.getenv("HAOKE_KEY_ALIAS")
+                keyPassword System.getenv("HAOKE_KEY_PASS")
+            }
+        }
     }
     buildFeatures {
         buildConfig = true
@@ -35,7 +47,7 @@ android {
             dimension "default"
         }
         fdroid_free {
-            applicationId "be.ppareit.swiftp_free"
+            applicationId "be.ppareit.swiftp_free.haoke"
             dimension "default"
         }
     }
@@ -44,6 +56,16 @@ android {
             shrinkResources = true
             minifyEnabled = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            def envStore = System.getenv("HAOKE_STORE_FILE")
+            if (envStore != null && !envStore.isEmpty()) {
+                signingConfig signingConfigs.haokeRelease
+            }
+        }
+        // Isolated Haoke QA test build: coexists side by side with upstream and formal builds
+        qa {
+            initWith debug
+            applicationIdSuffix '.qa'
+            versionNameSuffix '-qa'
         }
         // Build handed to testers, uploaded by android.yml on every push
         beta {
@@ -85,6 +107,11 @@ dependencies {
 
     // Tasker/Locale plugin support, Tasker install is optional
     implementation 'com.joaomgcd:taskerpluginlibrary:0.4.10'
+    // Local offline QR code generation (Apache-2.0, GPLv3-compatible)
+    implementation 'com.google.zxing:core:3.5.3'
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
 }
 
 android {

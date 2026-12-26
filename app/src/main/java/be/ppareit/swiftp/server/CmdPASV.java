@@ -19,6 +19,7 @@ along with SwiFTP.  If not, see <http://www.gnu.org/licenses/>.
 
 package be.ppareit.swiftp.server;
 
+import java.net.Inet4Address;
 import java.net.InetAddress;
 
 import android.util.Log;
@@ -46,7 +47,7 @@ public class CmdPASV extends FtpCmd implements Runnable {
             sessionThread.writeString(cantOpen);
             return;
         }
-        InetAddress address = sessionThread.getDataSocketPasvIp();
+        InetAddress address = resolvePasvAddress();
         if (address == null) {
             Log.e(TAG, "PASV IP string invalid");
             sessionThread.writeString(cantOpen);
@@ -70,5 +71,21 @@ public class CmdPASV extends FtpCmd implements Runnable {
         String responseString = response.toString();
         sessionThread.writeString(responseString);
         Log.d(TAG, "PASV completed, sent: " + responseString);
+    }
+
+    private InetAddress resolvePasvAddress() {
+        String customHost = settings().getExternalPasvHost();
+        if (customHost != null && !customHost.isEmpty()) {
+            try {
+                for (InetAddress candidate : InetAddress.getAllByName(customHost)) {
+                    if (candidate instanceof Inet4Address) {
+                        return candidate;
+                    }
+                }
+            } catch (Exception e) {
+                Log.w(TAG, "Failed resolving custom external PASV host: " + customHost, e);
+            }
+        }
+        return sessionThread.getDataSocketPasvIp();
     }
 }

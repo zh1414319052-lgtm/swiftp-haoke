@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <full-backup-content>
-    <exclude domain="sharedpref" file="encrypted_prefs"/>
+    <!-- Exclude SharedPreferences (plaintext FTP credentials, deleted user lists,
+         and device-specific SAF folder grants) from cloud Auto Backup (#212). -->
+    <exclude domain="sharedpref" path="."/>
 </full-backup-content>

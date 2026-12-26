@@ -28,6 +28,7 @@ import androidx.documentfile.provider.DocumentFile;
 import be.ppareit.swiftp.Util;
 import be.ppareit.swiftp.utils.AllowedFolders;
 import be.ppareit.swiftp.utils.FileUtil;
+import be.ppareit.swiftp.utils.TrashManager;
 import be.ppareit.swiftp.MediaUpdater;
 
 public class CmdDELE extends FtpCmd implements Runnable {
@@ -69,6 +70,8 @@ public class CmdDELE extends FtpCmd implements Runnable {
             final boolean isFile = !isDocumentFile;
             if (storeFile.isDirectory()) {
                 errString = "550 Can't DELE a directory\r\n";
+            } else if (isFile && TrashManager.moveToTrash((File) storeFile.getOb())) {
+                // Soft-deleted into recycle bin
             } else if ((isDocumentFile && !((DocumentFile) storeFile.getOb()).delete())
                     || (isFile && !FileUtil.deleteFile((File) storeFile.getOb()))) {
                 errString = "450 Error deleting file\r\n";

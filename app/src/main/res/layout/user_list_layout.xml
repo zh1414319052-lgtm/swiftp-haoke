@@ -2,9 +2,9 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent">
 
-    <!-- Not a ListView, a recycled row would be rebound while it is being typed in -->
     <ScrollView
         android:id="@+id/user_list_scroll"
         android:layout_width="match_parent"
@@ -17,21 +17,23 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
+            android:paddingStart="14dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="14dp"
             android:paddingBottom="100dp" />
 
     </ScrollView>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/user_add_btn"
-        style="@style/Widget.Design.FloatingActionButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentEnd="true"
-        android:layout_alignParentRight="true"
         android:layout_alignParentBottom="true"
-        android:layout_margin="25dp"
-        android:backgroundTint="#009688"
+        android:layout_margin="22dp"
+        android:contentDescription="@string/add_user_label"
         android:src="@drawable/ic_add"
-        app:backgroundTint="#009688" />
+        app:backgroundTint="@color/glacial_primary"
+        app:tint="#FFFFFFFF" />
 
 </RelativeLayout>

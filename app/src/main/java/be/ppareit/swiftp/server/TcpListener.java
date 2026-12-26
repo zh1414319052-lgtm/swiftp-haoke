@@ -29,6 +29,7 @@ import javax.net.ssl.SSLServerSocket;
 import javax.net.ssl.SSLSocket;
 
 import be.ppareit.swiftp.FsService;
+import be.ppareit.swiftp.utils.DeviceApprovalManager;
 import be.ppareit.swiftp.utils.IPSecurity;
 import be.ppareit.swiftp.utils.Logging;
 
@@ -97,7 +98,9 @@ public class TcpListener extends Thread {
                         clientSocket = listenSocket.accept();
                     }
 
-                    if (IPSecurity.isIPValid(clientSocket.getInetAddress().toString())) {
+                    String remoteIp = clientSocket.getInetAddress().toString();
+                    if (IPSecurity.isIPValid(remoteIp)
+                            && DeviceApprovalManager.checkIncomingClient(remoteIp, "FTP")) {
                         spawnSession(clientSocket, null);
                         loopExControlPlain = 0;
                     } else {
@@ -144,7 +147,9 @@ public class TcpListener extends Thread {
                         clientSSLSocket = (SSLSocket) listenSSLSocket.accept();
                     }
 
-                    if (IPSecurity.isIPValid(clientSSLSocket.getInetAddress().toString())) {
+                    String remoteIp = clientSSLSocket.getInetAddress().toString();
+                    if (IPSecurity.isIPValid(remoteIp)
+                            && DeviceApprovalManager.checkIncomingClient(remoteIp, "FTPS")) {
                         Log.i(TAG, "New connection, spawned thread");
                         final SSLSocket finalClientSSLSocket = clientSSLSocket;
                         clientSSLSocket.addHandshakeCompletedListener(event -> {

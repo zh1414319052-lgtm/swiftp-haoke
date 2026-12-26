@@ -26,4 +26,56 @@
         <item>light</item>
         <item>dark</item>
     </string-array>
+
+    <string-array name="pref_list_encoding_titles">
+        <item>@string/encoding_utf8</item>
+        <item>@string/encoding_gbk</item>
+    </string-array>
+
+    <string-array name="pref_list_encoding_values" translatable="false">
+        <item>UTF-8</item>
+        <item>GBK</item>
+    </string-array>
+
+    <string-array name="pref_list_idle_stop_titles">
+        <item>@string/idle_stop_off</item>
+        <item>@string/idle_stop_10m</item>
+        <item>@string/idle_stop_30m</item>
+        <item>@string/idle_stop_60m</item>
+    </string-array>
+
+    <string-array name="pref_list_idle_stop_values" translatable="false">
+        <item>0</item>
+        <item>10</item>
+        <item>30</item>
+        <item>60</item>
+    </string-array>
+
+    <string-array name="pref_list_speed_limit_titles">
+        <item>@string/speed_limit_unlimited</item>
+        <item>@string/speed_limit_2m</item>
+        <item>@string/speed_limit_5m</item>
+        <item>@string/speed_limit_10m</item>
+        <item>@string/speed_limit_20m</item>
+    </string-array>
+
+    <string-array name="pref_list_speed_limit_values" translatable="false">
+        <item>0</item>
+        <item>2048</item>
+        <item>5120</item>
+        <item>10240</item>
+        <item>20480</item>
+    </string-array>
+
+    <string-array name="pref_list_connection_alert_titles">
+        <item>@string/connection_alert_off</item>
+        <item>@string/connection_alert_notify</item>
+        <item>@string/connection_alert_approve</item>
+    </string-array>
+
+    <string-array name="pref_list_connection_alert_values" translatable="false">
+        <item>off</item>
+        <item>notify</item>
+        <item>approve</item>
+    </string-array>
 </resources>

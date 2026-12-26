@@ -36,11 +36,17 @@ import net.vrallev.android.cat.Cat
 
 import be.ppareit.swiftp.FsService
 import be.ppareit.swiftp.R
+import be.ppareit.swiftp.utils.AppLanguageHelper
 
 class QuickToggleActivity : Activity() {
 
     private val handler = Handler(Looper.getMainLooper())
     private var feedbackReceiver: BroadcastReceiver? = null
+
+    override fun attachBaseContext(newBase: Context) {
+        AppLanguageHelper.applyToDefaultLocale()
+        super.attachBaseContext(AppLanguageHelper.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

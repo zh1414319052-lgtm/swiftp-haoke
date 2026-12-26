@@ -31,6 +31,8 @@ import android.os.Build;
 import android.os.IBinder;
 import android.util.Log;
 
+import be.ppareit.swiftp.utils.AppLanguageHelper;
+
 public class NsdService extends Service {
     private static final String TAG = NsdService.class.getSimpleName();
 
@@ -89,7 +91,7 @@ public class NsdService extends Service {
 
         running = true;
 
-        Resources res = getResources();
+        Resources res = AppLanguageHelper.wrap(this).getResources();
         String serviceNamePostfix = res.getString(R.string.nsd_servername_postfix);
         String serviceName = Build.MODEL + " " + serviceNamePostfix;
 

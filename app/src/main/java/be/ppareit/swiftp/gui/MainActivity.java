@@ -19,9 +19,11 @@
 
 package be.ppareit.swiftp.gui;
 
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
+import android.content.Context;
 import android.os.Bundle;
 import android.view.MenuItem;
+import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -32,12 +34,19 @@ import net.vrallev.android.cat.Cat;
 
 import be.ppareit.swiftp.App;
 import be.ppareit.swiftp.R;
+import be.ppareit.swiftp.updates.HaokeUpdateManager;
+import be.ppareit.swiftp.utils.AppLanguageHelper;
 
 /**
- * This is the main activity for swiftp, it enables the user to start the server service
- * and allows the users to change the settings.
+ * Main Activity hosting the Style A Glacial Frosted Home Dashboard and sub-screen Advanced Settings.
  */
 public class MainActivity extends AppCompatActivity {
+
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        AppLanguageHelper.applyToDefaultLocale();
+        super.attachBaseContext(AppLanguageHelper.wrap(newBase));
+    }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -46,7 +55,7 @@ public class MainActivity extends AppCompatActivity {
 
         setContentView(R.layout.main_layout);
         AppToolbar.install(this, false);
-        syncUpArrowWithBackStack();
+        syncToolbarWithFragment();
 
         if (App.isFreeVersion() && App.isPaidVersionInstalled()) {
             Cat.d("Running demo while paid is installed");
@@ -60,9 +69,21 @@ public class MainActivity extends AppCompatActivity {
 
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction()
-                    .replace(R.id.main_activity_fragment, new PreferenceFragment(), null)
+                    .replace(R.id.main_activity_fragment, new HomeDashboardFragment(), null)
                     .commit();
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        HaokeUpdateManager.onHostResume(this);
+    }
+
+    @Override
+    protected void onPause() {
+        HaokeUpdateManager.onHostPause(this);
+        super.onPause();
     }
 
     @Override
@@ -74,12 +95,23 @@ public class MainActivity extends AppCompatActivity {
         return super.onOptionsItemSelected(item);
     }
 
-    private void syncUpArrowWithBackStack() {
+    private void syncToolbarWithFragment() {
         getSupportFragmentManager().registerFragmentLifecycleCallbacks(
                 new FragmentManager.FragmentLifecycleCallbacks() {
                     @Override
                     public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
-                        AppToolbar.showUp(MainActivity.this, f.getTag() != null);
+                        boolean isSubScreen = f.getTag() != null;
+                        View toolbar = findViewById(R.id.my_toolbar);
+                        if (toolbar != null) {
+                            toolbar.setVisibility(isSubScreen ? View.VISIBLE : View.GONE);
+                        }
+                        if (isSubScreen) {
+                            setTitle(R.string.advanced_settings_label);
+                            AppToolbar.showUp(MainActivity.this, true);
+                        } else {
+                            setTitle(App.isFreeVersion() ? R.string.swiftp_name_free : R.string.swiftp_name);
+                            AppToolbar.showUp(MainActivity.this, false);
+                        }
                     }
                 }, false);
     }

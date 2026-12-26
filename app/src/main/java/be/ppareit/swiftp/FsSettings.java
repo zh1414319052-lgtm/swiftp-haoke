@@ -30,6 +30,9 @@ import android.util.ArraySet;
 import android.util.Log;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Set;
 
 import be.ppareit.swiftp.utils.AllowedFolders;
@@ -114,31 +117,33 @@ public class FsSettings {
     }
 
     public static int getPortNumber() {
-        // TODO: port is always an number, so store this accordingly
-        String portString = sp.getString("portNum", "2121");
-        if (portString == null) {
-            portString = "2121";
-        }
-        int port = Integer.valueOf(portString);
-        Log.v(TAG, "Using port: " + port);
-        return port;
+        return parseBoundedInt(sp.getString("portNum", "2121"), 2121, 1, 65535);
     }
 
     public static int getPortNumberImplicit() {
-        // TODO: port is always an number, so store this accordingly
-        String portString = sp.getString("portNumImplicit",
-                App.getAppContext().getString(R.string.portnumber_default_implicit));
-        int port = Integer.parseInt(portString);
-        Log.v(TAG, "Using port implicit: " + port);
-        return port;
+        int fallback = parseBoundedInt(
+                App.getAppContext().getString(R.string.portnumber_default_implicit),
+                2122, 1, 65535);
+        return parseBoundedInt(sp.getString("portNumImplicit", String.valueOf(fallback)),
+                fallback, 1, 65535);
     }
 
     public static int getAnonMaxConNumber() {
-        String s = sp.getString("anon_max", "1");
-        if (s.isEmpty()) s = "1";
-        int i = Integer.parseInt(s);
-        Log.v(TAG, "Using anon max connections: " + i);
-        return i;
+        return parseBoundedInt(sp.getString("anon_max", "1"), 1, 1, 9999);
+    }
+
+    private static int parseBoundedInt(String value, int fallback, int min, int max) {
+        if (value == null) return fallback;
+        String trimmed = value.trim();
+        if (trimmed.isEmpty()) return fallback;
+        try {
+            int parsed = Integer.parseInt(trimmed);
+            if (parsed < min || parsed > max) return fallback;
+            return parsed;
+        } catch (NumberFormatException e) {
+            Log.w(TAG, "Invalid numeric preference value: " + value + ", falling back to " + fallback);
+            return fallback;
+        }
     }
 
     public static void setAnonMaxConNumber(int max) {
@@ -179,7 +184,7 @@ public class FsSettings {
      * Returns the FTPS implicit port.
      * */
     public static int getImplicitPort() {
-        return Integer.parseInt(getImplicitPortString());
+        return getPortNumberImplicit();
     }
 
     /*
@@ -230,7 +235,9 @@ public class FsSettings {
         // null when preference screen is empty
         if (value == null) return 0;
         try {
-            return Integer.parseInt(value.trim());
+            int port = Integer.parseInt(value.trim());
+            if (port <= 0 || port > 65535) return 0;
+            return port;
         } catch (NumberFormatException e) {
             return 0;
         }
@@ -331,6 +338,107 @@ public class FsSettings {
     public static boolean isLoggingEnabled() {
         final SharedPreferences sp = getSharedPreferences();
         return sp.getBoolean("enable_logging", false);
+    }
+
+    public static boolean isTrashProtectionEnabled() {
+        return sp.getBoolean("enable_trash_protection", false);
+    }
+
+    public static void setTrashProtectionEnabled(boolean enabled) {
+        sp.edit().putBoolean("enable_trash_protection", enabled).apply();
+    }
+
+    public static boolean isAutoMediaScanEnabled() {
+        return sp.getBoolean("auto_media_scan", true);
+    }
+
+    public static int getTransferSpeedLimitKbps() {
+        return parseBoundedInt(sp.getString("transfer_speed_limit_kbps", "0"), 0, 0, 1_000_000);
+    }
+
+    public static void setTransferSpeedLimitKbps(int kbps) {
+        sp.edit().putString("transfer_speed_limit_kbps", String.valueOf(Math.max(0, kbps))).apply();
+    }
+
+    public static boolean isHideDotFilesEnabled() {
+        return sp.getBoolean("hide_dot_files", false);
+    }
+
+    public static void setHideDotFilesEnabled(boolean enabled) {
+        sp.edit().putBoolean("hide_dot_files", enabled).apply();
+    }
+
+    public static boolean isHideAndroidDirEnabled() {
+        return sp.getBoolean("hide_android_dir", false);
+    }
+
+    public static void setHideAndroidDirEnabled(boolean enabled) {
+        sp.edit().putBoolean("hide_android_dir", enabled).apply();
+    }
+
+    public static String getExcludedPatternsRaw() {
+        return sp.getString("excluded_path_patterns", "");
+    }
+
+    public static List<String> getExcludedPatterns() {
+        String raw = getExcludedPatternsRaw();
+        if (raw == null || raw.trim().isEmpty()) return Collections.emptyList();
+        List<String> out = new ArrayList<>();
+        for (String part : raw.split("[,;\\n]")) {
+            String trimmed = part.trim();
+            if (!trimmed.isEmpty()) out.add(trimmed);
+        }
+        return out;
+    }
+
+    public static String getExternalPasvHost() {
+        String raw = sp.getString("external_pasv_host", "");
+        return raw == null ? "" : raw.trim();
+    }
+
+    public static String getDefaultEncoding() {
+        String enc = sp.getString("filename_encoding", "UTF-8");
+        if ("GBK".equalsIgnoreCase(enc)) return "GBK";
+        return "UTF-8";
+    }
+
+    public static int getIdleAutoStopMinutes() {
+        return parseBoundedInt(sp.getString("idle_auto_stop_minutes", "0"), 0, 0, 1440);
+    }
+
+    public static boolean isAutoStopOnNetworkChangeEnabled() {
+        return sp.getBoolean("auto_stop_on_network_change", false);
+    }
+
+    public static boolean isStartOnBootEnabled() {
+        return sp.getBoolean("start_on_boot", false);
+    }
+
+    public static String getConnectionAlertMode() {
+        String mode = sp.getString("connection_alert_mode", "off");
+        if ("notify".equals(mode) || "approve".equals(mode)) return mode;
+        return "off";
+    }
+
+    public static boolean isWebCompanionEnabled() {
+        return sp.getBoolean("enable_web_companion", false);
+    }
+
+    public static void setWebCompanionEnabled(boolean enabled) {
+        sp.edit().putBoolean("enable_web_companion", enabled).apply();
+    }
+
+    public static int getWebCompanionPort() {
+        return parseBoundedInt(sp.getString("web_companion_port", "8080"), 8080, 1024, 65535);
+    }
+
+    public static String getActiveProfileName() {
+        String name = sp.getString("active_scene_profile", "");
+        return name == null ? "" : name;
+    }
+
+    public static void setActiveProfileName(String name) {
+        sp.edit().putString("active_scene_profile", name == null ? "" : name).apply();
     }
 
 }

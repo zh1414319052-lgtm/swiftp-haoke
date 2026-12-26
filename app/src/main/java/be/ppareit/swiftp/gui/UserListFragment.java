@@ -2,24 +2,25 @@
 
 package be.ppareit.swiftp.gui;
 
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.graphics.Rect;
 import android.os.Bundle;
-
-import androidx.annotation.Nullable;
-import androidx.appcompat.widget.SwitchCompat;
-import androidx.fragment.app.Fragment;
-
+import android.text.InputType;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.inputmethod.EditorInfo;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import androidx.annotation.Nullable;
+import androidx.appcompat.widget.SwitchCompat;
+import androidx.fragment.app.Fragment;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
@@ -27,15 +28,17 @@ import be.ppareit.swiftp.FsService;
 import be.ppareit.swiftp.FsSettings;
 import be.ppareit.swiftp.R;
 import be.ppareit.swiftp.Util;
+import be.ppareit.swiftp.server.UserPermission;
 import be.ppareit.swiftp.users.FtpUser;
 import be.ppareit.swiftp.users.UserStore;
-import be.ppareit.swiftp.utils.ChrootPicker;
 import be.ppareit.swiftp.utils.AllFilesVolumes;
+import be.ppareit.swiftp.utils.ChrootPicker;
 
 public class UserListFragment extends Fragment {
 
-    /** The keyboard covers a good third of the screen, the system bars stay well under this. */
     private static final float KEYBOARD_SCREEN_FRACTION = 0.15f;
+    // Upstream #193: allow standard safe ASCII symbols in usernames and strong passwords
+    private static final String SAFE_CREDENTIAL_REGEX = "[a-zA-Z0-9._@#!$%^&*+-]{1,64}";
 
     private ScrollView scrollView;
     private LinearLayout listView;
@@ -67,11 +70,7 @@ public class UserListFragment extends Fragment {
         if (root != null) root.getViewTreeObserver().removeOnGlobalLayoutListener(keyboardWatcher);
     }
 
-    /**
-     * Dont show the Add FAB while keyboard is visible
-     */
     private void updateAddButton(View root) {
-        // we measure, windows insets only tell keyboard visible starting API 30
         final Rect visible = new Rect();
         root.getWindowVisibleDisplayFrame(visible);
         final int windowHeight = root.getRootView().getHeight();
@@ -91,7 +90,6 @@ public class UserListFragment extends Fragment {
         commitFocusedField();
     }
 
-    /** Leaving the screen has to store what is being typed, there is no save button to press. */
     private void commitFocusedField() {
         View focused = listView.findFocus();
         if (focused != null) focused.clearFocus();
@@ -99,17 +97,19 @@ public class UserListFragment extends Fragment {
 
     private void addUser() {
         commitFocusedField();
-        // Not a path: a new user follows the allowed folders until somebody says otherwise
-        FtpUser user = new FtpUser(freeUsername(),
-                getString(R.string.password_default),
-                UserStore.ALL_ALLOWED_FOLDERS);
+        FtpUser user = new FtpUser(
+                freeUsername(),
+                UserStore.generateStrongPassword(10),
+                UserStore.ALL_ALLOWED_FOLDERS,
+                UserPermission.READ_WRITE.getId(),
+                true
+        );
         UserStore.INSTANCE.add(user);
         FsService.checkUsersAvailable();
         refreshUserList();
         scrollView.post(() -> scrollView.fullScroll(View.FOCUS_DOWN));
     }
 
-    /** A new user starts out with a name that is not taken yet, so it can be stored right away. */
     private String freeUsername() {
         String username = "ftp";
         for (int i = 2; UserStore.INSTANCE.user(username) != null; i++) {
@@ -134,7 +134,6 @@ public class UserListFragment extends Fragment {
     private void refreshUserList() {
         final LayoutInflater inflater = LayoutInflater.from(getActivity());
         listView.removeAllViews();
-        // anonymous is not one of the users, it heads the list as its own card
         View anonRow = inflater.inflate(R.layout.anon_list_item_layout, listView, false);
         new AnonItemViewHolder(anonRow).show();
         listView.addView(anonRow);
@@ -149,13 +148,17 @@ public class UserListFragment extends Fragment {
         Toast.makeText(getActivity(), errorResId, Toast.LENGTH_LONG).show();
     }
 
-    /**
-     * Which folders a login gets, in two steps.
-     *
-     * Following the allowed folders is what almost everybody wants and is the only answer that
-     * stays right when those folders change, so it is the first entry. Naming one folder is the
-     * exception and sits behind the second, where it cannot be picked by accident.
-     */
+    private String permissionLabel(UserPermission permission) {
+        switch (permission) {
+            case READ_ONLY:
+                return getString(R.string.user_perm_read_only);
+            case UPLOAD_ONLY:
+                return getString(R.string.user_perm_upload_only);
+            default:
+                return getString(R.string.user_perm_read_write);
+        }
+    }
+
     private void chooseChroot(String current, ChrootPicker.OnTextEventListener onChosen) {
         final CharSequence[] items = {
                 unrestrictedLabel(),
@@ -176,7 +179,6 @@ public class UserListFragment extends Fragment {
                 .show();
     }
 
-    /** Show what the default covers when File access is active. */
     private String chrootText(String chroot) {
         return chroot.isEmpty() ? unrestrictedLabel() : chroot;
     }
@@ -189,27 +191,18 @@ public class UserListFragment extends Fragment {
                 : getResources().getQuantityString(R.plurals.chroot_internal_storage_and_cards, cards);
     }
 
-    /**
-     * Says on the row that this login is kept in a folder that is not shared any more, which
-     * would otherwise only show up as a refused login on somebody else's client.
-     */
     private void showChrootWarning(TextView warning, String chroot) {
         final boolean stranded = !chroot.isEmpty() && !Util.isPathServed(chroot);
         warning.setVisibility(stranded ? View.VISIBLE : View.GONE);
         if (stranded) warning.setText(getString(R.string.chroot_not_shared, chroot));
     }
 
-    /**
-     * The anonymous login is a view on three preferences, not on a stored user: the name is
-     * fixed by the protocol, the password is ignored and the access is read only.
-     */
     private class AnonItemViewHolder {
         private final SwitchCompat enable;
         private final View details;
         private final TextView chroot;
         private final TextView chrootWarning;
         private final EditText maxConnections;
-        /** What is stored, the field above shows a name for it rather than the value. */
         private String chrootPath;
 
         private AnonItemViewHolder(View row) {
@@ -243,8 +236,6 @@ public class UserListFragment extends Fragment {
 
         private void toggle(boolean allowed) {
             if (allowed && !chrootPath.isEmpty() && !Util.isPathServed(chrootPath)) {
-                // logging in on a folder that is not served fails, so start out on the ones
-                // that are
                 setChroot(UserStore.ALL_ALLOWED_FOLDERS);
             }
             FsSettings.setAllowAnonymous(allowed);
@@ -264,15 +255,13 @@ public class UserListFragment extends Fragment {
             FsService.checkUsersAvailable();
         }
 
-        /** Stores what the field shows, a refused edit resets what is stored. */
         private void commitMaxConnections() {
             int max;
             try {
-                max = Integer.parseInt(maxConnections.getText().toString());
+                max = Integer.parseInt(maxConnections.getText().toString().trim());
             } catch (NumberFormatException e) {
                 max = 0;
             }
-            // an empty or zero limit would refuse every anonymous login
             if (max < 1) max = 1;
             FsSettings.setAnonMaxConNumber(max);
             maxConnections.setText(String.valueOf(max));
@@ -281,15 +270,25 @@ public class UserListFragment extends Fragment {
 
     private class UserItemViewHolder {
         private final EditText username, password;
+        private final SwitchCompat enabledSwitch;
+        private final Button togglePassBtn;
+        private final Button genPassBtn;
+        private final Button permissionBtn;
         private final TextView chroot;
         private final TextView chrootWarning;
         private FtpUser item;
-        /** What is stored, the field above shows a name for it rather than the value. */
         private String chrootPath;
+        private UserPermission permission = UserPermission.READ_WRITE;
+        private boolean enabled = true;
+        private boolean passwordVisible = false;
 
         private UserItemViewHolder(View row) {
             username = row.findViewById(R.id.user_name);
             password = row.findViewById(R.id.user_password);
+            enabledSwitch = row.findViewById(R.id.user_enabled_switch);
+            togglePassBtn = row.findViewById(R.id.user_toggle_pass_btn);
+            genPassBtn = row.findViewById(R.id.user_gen_pass_btn);
+            permissionBtn = row.findViewById(R.id.user_permission_btn);
             chroot = row.findViewById(R.id.user_chroot);
             chrootWarning = row.findViewById(R.id.user_chroot_warning);
 
@@ -304,16 +303,85 @@ public class UserListFragment extends Fragment {
                 password.clearFocus();
                 return false;
             });
+            enabledSwitch.setOnClickListener(v -> {
+                enabled = enabledSwitch.isChecked();
+                commit();
+            });
+            togglePassBtn.setOnClickListener(v -> togglePasswordVisibility());
+            genPassBtn.setOnClickListener(v -> {
+                String generated = UserStore.generateStrongPassword(12);
+                passwordVisible = true;
+                applyPasswordMask();
+                password.setText(generated);
+                commit();
+                Toast.makeText(getActivity(), R.string.user_pass_generated, Toast.LENGTH_SHORT).show();
+            });
+            permissionBtn.setOnClickListener(v -> choosePermission());
             chroot.setOnClickListener(v -> pickChroot());
             row.findViewById(R.id.user_delete_btn)
                     .setOnClickListener(v -> showDeleteConfirmationDialog(item));
+        }
+
+        private void togglePasswordVisibility() {
+            passwordVisible = !passwordVisible;
+            applyPasswordMask();
+        }
+
+        private void applyPasswordMask() {
+            int selection = password.getSelectionEnd();
+            if (passwordVisible) {
+                password.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+                togglePassBtn.setText(R.string.user_hide_pass);
+            } else {
+                password.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+                togglePassBtn.setText(R.string.user_show_pass);
+            }
+            if (selection >= 0 && selection <= password.length()) {
+                password.setSelection(selection);
+            }
+        }
+
+        private void choosePermission() {
+            final UserPermission[] values = {
+                    UserPermission.READ_WRITE,
+                    UserPermission.READ_ONLY,
+                    UserPermission.UPLOAD_ONLY,
+            };
+            final CharSequence[] labels = {
+                    getString(R.string.user_perm_read_write),
+                    getString(R.string.user_perm_read_only),
+                    getString(R.string.user_perm_upload_only),
+            };
+            int currentIdx = 0;
+            for (int i = 0; i < values.length; i++) {
+                if (values[i] == permission) currentIdx = i;
+            }
+            new AlertDialog.Builder(getActivity())
+                    .setTitle(R.string.user_perm_title)
+                    .setSingleChoiceItems(labels, currentIdx, (dialog, which) -> {
+                        permission = values[which];
+                        updatePermissionButton();
+                        commit();
+                        dialog.dismiss();
+                    })
+                    .setNegativeButton(R.string.cancel, null)
+                    .show();
+        }
+
+        private void updatePermissionButton() {
+            permissionBtn.setText(getString(R.string.user_perm_badge, permissionLabel(permission)));
         }
 
         private void show(FtpUser user) {
             item = user;
             username.setText(user.getUsername());
             password.setText(user.getPassword());
+            applyPasswordMask();
             chrootPath = user.getChroot();
+            permission = user.accessPermission();
+            enabled = user.getEnabled();
+            enabledSwitch.setChecked(enabled);
+            updatePermissionButton();
             chroot.setText(chrootText(chrootPath));
             showChrootWarning(chrootWarning, chrootPath);
         }
@@ -325,30 +393,29 @@ public class UserListFragment extends Fragment {
             });
         }
 
-        /**
-         * Stores what the row shows. A refused edit resets what is stored.
-         */
         private void commit() {
-            final String newUsername = username.getText().toString();
-            final String newPassword = password.getText().toString();
+            final String newUsername = username.getText().toString().trim();
+            final String newPassword = password.getText().toString().trim();
             final String newChroot = chrootPath;
+            final String newPerm = permission.getId();
             if (newUsername.equals(item.getUsername())
                     && newPassword.equals(item.getPassword())
-                    && newChroot.equals(item.getChroot())) {
+                    && newChroot.equals(item.getChroot())
+                    && newPerm.equals(item.getPermission())
+                    && enabled == item.getEnabled()) {
                 return;
             }
-            if (!newUsername.matches("[a-zA-Z0-9]+")) {
+            if (!newUsername.matches(SAFE_CREDENTIAL_REGEX)) {
                 showToast(R.string.username_validation_error);
                 show(item);
                 return;
             }
-            if (!newPassword.matches("[a-zA-Z0-9]+")) {
+            if (!newPassword.matches(SAFE_CREDENTIAL_REGEX)) {
                 showToast(R.string.password_validation_error);
                 show(item);
                 return;
             }
             if (newUsername.equalsIgnoreCase("anonymous")) {
-                // the name is taken by the card at the top of the list
                 showToast(R.string.username_anonymous_error);
                 show(item);
                 return;
@@ -358,13 +425,8 @@ public class UserListFragment extends Fragment {
                 show(item);
                 return;
             }
-            // the allowed folders are app-wide, so a user is only a name, a password and a
-            // chroot in one of the allowed folders
-            FtpUser newItem = new FtpUser(newUsername, newPassword, newChroot);
-            // the store reads back a chroot that is the whole allowed set as the allowed
-            // folders, so show what it holds rather than what was typed
+            FtpUser newItem = new FtpUser(newUsername, newPassword, newChroot, newPerm, enabled);
             show(UserStore.INSTANCE.modify(item.getUsername(), newItem));
-            // the folder may have been the one that stranded this user, or may strand it now
             FsService.checkUsersAvailable();
         }
     }

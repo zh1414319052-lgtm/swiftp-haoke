@@ -2,7 +2,7 @@
 
 package be.ppareit.swiftp.gui
 
-import android.app.AlertDialog
+import androidx.appcompat.app.AlertDialog
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater

@@ -1,0 +1,545 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+Copyright 2011-2013 Pieter Pareit
+Copyright 2009 David Revell
+
+This file is part of SwiFTP.
+
+SwiFTP is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+SwiFTP is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with SwiFTP.  If not, see <http://www.gnu.org/licenses/>.
+-->
+
+<resources>
+
+    <string name="swiftp_name">FTP Server</string>
+    <string name="swiftp_name_free">FTP Server (Free)</string>
+    <string name="swiftp_name_demo">FTP Server (Demo)</string>
+    <string name="running_label">FTP Server</string>
+    <string name="running_summary_stopped">Toggle the state of the FTP server</string>
+    <string name="running_summary_started">at %s</string>
+    <string name="server_address_label">Server address (tap to copy)</string>
+    <string name="server_address_copied">Copied: %s</string>
+    <string name="server_address_other_interfaces">Other addresses: %s</string>
+    <string name="server_problem_label">Error</string>
+    <string name="server_problem_nothing_shared">A client was refused: no folders are shared. Choose folders under Storage access.</string>
+    <string name="server_problem_no_users">Nobody can log in: there are no users. Add one under Manage users, or allow anonymous.</string>
+    <string name="server_problem_user_folder_not_shared">The folder for %1$s is not shared. Set its folder under Manage users, or share the folder again under Storage access.</string>
+    <string name="server_problem_data_socket">A transfer failed: could not open the data connection.</string>
+    <string name="server_problem_data_not_set_up">A transfer failed: the client asked for one without setting up a data connection.</string>
+    <string name="server_problem_data_connect_failed">A transfer failed: could not connect to the client at %1$s port %2$d.</string>
+    <string name="server_problem_data_tls_failed_active">A transfer failed: the TLS handshake with the client at %1$s port %2$d did not complete.</string>
+    <string name="server_problem_data_no_connection">A transfer failed: nothing connected to port %1$d within %2$d seconds. A router or firewall is probably blocking it. Make that port reachable, or set a data port range under Advanced settings, Ports, and open only those ports.</string>
+    <string name="server_problem_data_accept_failed">A transfer failed: could not open the data connection on port %1$d.</string>
+    <string name="server_problem_data_tls_failed_passive">A transfer failed: the TLS handshake on port %1$d did not complete.</string>
+    <string name="running_summary_failed_no_network">
+        Failed to start the FTP server, no network a client could reach this device on.
+        Connect to Wi-Fi, a hotspot or tethering.
+    </string>
+    <string name="running_summary_failed_to_get_ip_address">
+        Failed to start the FTP server, unable to get IP address
+    </string>
+    <string name="running_summary_failed_mobile_only">
+        Failed to start the FTP server, no client can reach this device over mobile data.
+        Connect to Wi-Fi, a hotspot or tethering.
+    </string>
+    <string name="running_summary_failed_port">
+        Failed to start the FTP server, the port is already in use by another app
+    </string>
+    <string name="tile_on">On</string>
+    <string name="tile_off">Off</string>
+    <string name="tile_failed_no_network">No network</string>
+    <string name="tile_failed_mobile_only">Mobile data only</string>
+    <string name="tile_failed_port">Port in use</string>
+
+    <string name="market_version_label">Market version</string>
+    <string name="market_version_summary">
+        This is the FTP Server Demo version.
+        Support development by getting the FTP Server from the android market.
+        Click here to go to the market.
+    </string>
+    <string name="settings_label">Settings</string>
+    <string name="user_label">User</string>
+    <string name="login_settings_label">Login settings…</string>
+    <string name="username_label">Username</string>
+    <string name="password_label">Password</string>
+    <string name="show_password_label">Display password</string>
+    <string name="username_validation_error">Username must be 1–64 safe ASCII characters (letters, digits, or . _ @ # ! $ % ^ &amp; * + -).</string>
+    <string name="password_validation_error">Password must be 1–64 safe ASCII characters (letters, digits, or . _ @ # ! $ % ^ &amp; * + -).</string>
+    <string name="allow_anonymous_label">Allow anonymous login</string>
+    <string name="anonymous_summary">Use username <b>anonymous</b>\nNo password check, so use anything\nOnly allowed <b>read access</b></string>
+    <string name="advanced_settings_label">Advanced settings…</string>
+    <string name="port_number_label">Port Number</string>
+    <string name="port_validation_error">The port number must be in the range 1 to 65535.</string>
+    <string name="port_range_validation_error">Enter 0 for automatic or a port number between 1024 and 65535.</string>
+    <string name="port_implicit_validation_error">The FTPS implicit port number must be in the range 1 to 65535.</string>
+    <string name="chroot_label">Stay in folder</string>
+    <!-- The chroot of a login that follows the allowed folders instead of naming one -->
+    <string name="chroot_all_allowed_folders">All allowed folders</string>
+    <!-- The same under all files access, where "all" is internal storage and any SD card -->
+    <string name="chroot_internal_storage">Internal storage</string>
+    <plurals name="chroot_internal_storage_and_cards">
+        <item quantity="one">Internal storage and SD card</item>
+        <item quantity="other">Internal storage and SD cards</item>
+    </plurals>
+    <string name="chroot_restrict_to_folder">Restrict to one folder…</string>
+    <string name="chroot_not_shared">%1$s is not shared any more</string>
+    <string name="chroot_stranded_title">Folder not shared</string>
+    <string name="chroot_stranded_message">These logins are kept in a folder that is not shared any more, so they can no longer log in:\n\n%1$s</string>
+    <string name="chroot_stranded_fix">Use all allowed folders</string>
+    <string name="accept_wifi_label">Accept connection from Wi-Fi</string>
+    <string name="writeExternalStorage_label">Writing external storage</string>
+    <string name="extra_label">Extra</string>
+    <string name="help_label">Help…</string>
+    <string name="about_label">About…</string>
+    <string name="help_dlg_title">FTP Server Help</string>
+    <!--string is too long to translate, when editing, split it in logical parts, see issue #105-->
+    <string name="help_dlg_message">\
+Thanks for using FTP Server (SwiFTP)! Here are some brief usage instructions. More
+information can be found at http://ppareit.github.com/swiftp/.\n\n\
+\
+This program allows you to run an ftp server on your android device. This means that any
+program can access the files on your device while the ftp server is running. For example,
+entering \"ftp://...\" in the firefox url bar will allow you to browse the files on your
+device from a desktop pc or a laptop.\n\n
+\
+By default, the user name and password are both \"ftp\", you should change them. You use
+this username and password when accessing the server.\n\n
+\
+There is a configuration option (\"keep phone awake\") that fixes a problem where
+file transfers go slow or stop completely when the phone sleeps. If you have this
+problem, check this box and restart the program. Your phone will stay awake as long as
+the server is running.\n\n
+\
+For power and security reasons, it is recommended that the server be stopped after use.\n\n
+\
+If something is not working the way you expect it to, please report it to Pieter Pareit
+(pieter.pareit@gmail.com).\n\n
+\
+The development of this open source program is supported by buying this program through
+the google play store. You can follow the development at https://github.com/ppareit/swiftp .
+To have an idea on the features that will be implemented, see the issue tracker at
+https://github.com/ppareit/swiftp/issues .\n\n
+    </string>
+
+    <string name="notification_channel_name">FTP Server status</string>
+    <string name="notification_channel_description">Shows the running state and address of the FTP server</string>
+    <string name="notification_server_starting">Starting at %s</string>
+    <string name="notification_title">FTP Server is running</string>
+    <string name="notification_text">at %s</string>
+    <string name="notification_stop_text">Stop server</string>
+    <string name="notification_copy_text">Copy address</string>
+
+    <string name="shortcut_start_short_label">Start FTP</string>
+    <string name="shortcut_start_long_label">Start FTP server</string>
+    <string name="shortcut_stop_short_label">Stop FTP</string>
+    <string name="shortcut_stop_long_label">Stop FTP server</string>
+    <string name="toast_server_started">FTP server started, %s</string>
+    <string name="toast_server_stopped">FTP server stopped</string>
+
+    <string name="nsd_servername_postfix">FTP Server</string>
+
+    <string name="select">Select</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="feedback">Send feedback</string>
+    <string name="about">About</string>
+
+    <string name="demo_while_paid_dialog_title">
+        Demo started while paid version is installed
+    </string>
+    <string name="demo_while_paid_dialog_message">
+        Thank you for supporting the development!\n\n
+        You are trying to start the demo version while the paid version
+        is installed. To insure optimal operation we ask you to remove
+        the demo version and only start the paid version.
+    </string>
+
+    <string name="storage_warning">
+        Warning: Storage is not available. You may want to unmount it.
+    </string>
+
+    <!-- auto added strings by AS -->
+    <string name="widget_name">FTP Server Widget</string>
+    <string name="widget_error">Error</string>
+    <string name="notif_settings_text">Settings</string>
+    <string name="about_license_title">License</string>
+    <string name="about_license_name">GNU GPL3</string>
+    <string name="about_description_title">Description</string>
+    <string name="about_description_text">
+        FTP Server (SwiFTP) allows you to run an FTP server on your android device.
+    </string>
+    <string name="about_libraries_title">Libraries</string>
+    <string name="about_contributor_title">Contributors</string>
+    <string name="about_haoke_edition_title">Community Edition</string>
+    <string name="about_haoke_edition_text">Community-enhanced build based on the open-source FTP Server (SwiFTP) project. Preserves upstream GNU GPL v3 licensing and original author attribution.</string>
+    <string name="about_haoke_tools_title">Haoke Tools</string>
+    <string name="about_open_browser_failed">Unable to open browser</string>
+
+    <string name="unable_to_start_mail_client">Unable to start mail client to send feedback.</string>
+    <string name="use_english">Please use clear English!</string>
+    <string name="about_feedback_title">Feedback</string>
+    <string name="about_feedback_text">Mail your feedback to %1$s. Please use clear English, and mention your device and the version shown above.</string>
+
+    <!-- since 2.19 -->
+    <string name="unable_to_proceed_no_permissions">Unable to proceed without the needed permissions, shutting down</string>
+    <string name="manage_users_label">Manage users…</string>
+    <string name="manage_users_title">Manage users</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="save">Save</string>
+    <string name="user_exists_error">Another user with same username already exists!</string>
+    <string name="username_anonymous_error">The name \"anonymous\" is reserved, use the anonymous login on top of the list.</string>
+    <string name="manage_users_with_anonymous">%1$s\nAnonymous login allowed</string>
+    <string name="confirm_delete_message">Delete user \"%1$s\"?</string>
+    <string name="notice_cant_read_write">Notice that we can not read/write in this folder.</string>
+    <string name="notice_cant_write">Notice that we can not write in this folder, reading will work. Writing in sub folders might work.</string>
+    <string name="manage_users_no_users">No users available, create a user.</string>
+    <string name="manage_users_multiple_users">Multiple users available, see list.</string>
+    <string name="manage_users_folder_not_shared">%1$s is kept in a folder that is not shared any more and cannot log in.</string>
+    <string name="show_server_notification">Show server notification</string>
+    <string name="show_server_notification_summary">Show the server address and a stop button while the server is running</string>
+    <string name="write_external_storage_old_android_version_summary">On these devices, all store is available using the file hierarchy.</string>
+
+    <!-- Keep awake: when the server keeps the device awake -->
+    <string name="keep_awake_title">Keep device awake</string>
+    <string name="keep_awake_never">Never (recommended)</string>
+    <string name="keep_awake_while_connected">While clients are connected</string>
+    <string name="keep_awake_always">Always</string>
+    <string name="keep_awake_always_screen_on">Always, and keep the screen on</string>
+    <string name="keep_awake_report_title">Did Never not work?</string>
+    <string name="keep_awake_report_message">Keeping the device awake costs battery, and Never should work on every device. If the server stopped answering with Never, please report your device. The report opens on GitHub with your device details filled in.</string>
+    <string name="keep_awake_keep_never">Keep Never</string>
+    <string name="keep_awake_just_change">Just change</string>
+    <string name="keep_awake_change_and_report">Change and report</string>
+    <string name="keep_awake_report_no_browser">No browser found to open GitHub</string>
+    <string name="keep_awake_note_tv">It is advised not to change this option, because keeping the device awake costs power and Never works on almost every device. Change it only if the server stops answering while the TV is in standby.</string>
+    <string name="keep_awake_change">Change</string>
+
+    <!-- Allowed folders: which parts of storage the server may serve -->
+    <!-- The ellipsis marks the settings entry that opens a screen; the screen's own title
+         does not carry it. -->
+    <string name="allowed_folders_label">Storage access…</string>
+    <string name="allowed_folders_title">Storage access</string>
+    <string name="allowed_folders_full_access">FULL ACCESS</string>
+    <string name="allowed_folders_choose">CHOOSE FOLDERS</string>
+    <string name="allowed_folders_choose_access">CHOOSE ACCESS</string>
+    <string name="preference_fix">FIX</string>
+    <string name="allowed_folders_allow_access">ALLOW ACCESS TO ALL FILES</string>
+    <string name="allowed_folders_allow_permission">Enable full access</string>
+    <string name="allowed_folders_permission_blocked">Android will not ask again. Allow access to all files in the app settings.</string>
+    <string name="allowed_folders_add">Add folder</string>
+    <string name="allowed_folders_remove">Remove</string>
+    <string name="allowed_folders_choice_explanation">Choose how SwiFTP can access files. You can use only one mode at a time.</string>
+    <string name="allowed_folders_all_files_title">All files access</string>
+    <string name="allowed_folders_recommended">Full access</string>
+    <string name="allowed_folders_all_files_description">Needed for full FTP access across shared storage. Supports all SwiFTP file operations, including preserving and changing file timestamps.</string>
+    <string name="allowed_folders_saf_title">Selected folders</string>
+    <string name="allowed_folders_restricted">Selected access</string>
+    <string name="allowed_folders_saf_description">Access only folders you choose with Android’s folder picker. Some file operations are unavailable, including changing file dates and times.</string>
+    <string name="allowed_folders_choose_selected">Select folders</string>
+    <string name="allowed_folders_use_selected">Use selected folders</string>
+    <string name="allowed_folders_use_all_files">Enable full access</string>
+    <string name="allowed_folders_in_use">In use</string>
+    <string name="allowed_folders_all_files_repair">Full access is selected, but Android’s permission is currently off. Allow access again to resume serving files.</string>
+    <string name="allowed_folders_selected_heading">Folders SwiFTP can access</string>
+    <string name="allowed_folders_removed">Removed %1$s</string>
+    <string name="allowed_folders_unsupported_provider">Choose a folder on this device or a connected storage volume. Cloud and other document providers are not supported.</string>
+    <string name="allowed_folders_none_chosen">No folders have been chosen yet. Choose them in Settings, Storage access…</string>
+
+    <string name="logging">Logging</string>
+    <string name="enable_logging">Enable logging</string>
+    <string name="manage_log_label">Show logs…</string>
+    <string name="log_title">Transfer logs</string>
+    <string name="clear">Clear log</string>
+    <string name="log_copy">Copy log</string>
+    <string name="log_copied">Log copied to clipboard</string>
+    <string name="log_cleared">Log cleared</string>
+    <string name="log_empty_disabled">Logging is turned off. Enable logging in Advanced settings to record connection and transfer activity.</string>
+    <string name="log_empty_no_entries">No log entries yet.</string>
+    <string name="display_logcat">Display Logcat</string>
+    <string name="log_display_connection">Show connection log</string>
+
+    <string name="anon_max_conn">Max simultaneous connections</string>
+
+    <string name="found_check">&#10004;</string>
+    <string name="found_check_green">&#9989;</string>
+    <string name="found_x">&#10007;</string>
+    <string name="ports_title">Ports…</string>
+    <string name="general_title">General…</string>
+    <string name="ftps_title">FTPS…</string>
+    <string name="security_section_title">Security enhancements…</string>
+    <string name="port_number_label_data_low">Data port number range low</string>
+    <string name="port_number_label_data_high">Data port number range high</string>
+    <string name="port_number_label_implicit">FTPS implicit port number</string>
+    <string name="enable_tls">Enable TLS</string>
+    <string name="enable_tls_implicit">Enable implicit</string>
+    <string name="enable_tls_implicit_off_summary">Use explicit</string>
+    <string name="enable_ssl">Enable SSL</string>
+    <string name="disable_plain_port">Use implicit only</string>
+    <string name="disable_plain_not_explicit">Use implicit and explicit only</string>
+    <string name="cert_keystore">Certificate: import keystore (jks)</string>
+    <string name="cert_trust_store">Certificate: import trust store (bks)</string>
+    <string name="cert_pass">Certificate: password</string>
+    <string name="cert_show_pass">Certificate: show password</string>
+    <string name="cert_use_client">Require client certificate</string>
+    <string name="ip_list_title">Allow/deny IPs</string>
+    <string name="deny_until_allowed">Deny until allowed</string>
+    <string name="manually_add_ip">Manually add IP</string>
+    <string name="deny_on_failed_logins">Deny on 3 failed logins</string>
+    <string name="clear_unused_ips">Clear unused IPs</string>
+    <string name="implicit_only_summary">Disables plain port</string>
+    <string name="implicit_explicit_only_summary">Enables encryption only</string>
+    <string name="disable_banner_title">Disable banner</string>
+    <string name="disable_feat_title">Disable FEAT</string>
+    <string name="disable_syst_title">Disable SYST</string>
+    <string name="tls_limit_protocols_title">Limit protocols</string>
+
+    <string name="theme_title">Theme</string>
+    <string name="theme_system">Follow system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+
+    <!-- Shown in Tasker's plugin list, so these read as product names. -->
+    <string name="tasker_action_set_state">FTP Server: start or stop</string>
+    <string name="tasker_state_running">FTP Server: is running</string>
+    <string name="tasker_event_state_changed">FTP Server: started or stopped</string>
+    <string name="tasker_set_state_prompt">Set FTP Server state:</string>
+    <string name="tasker_state_running_option">Running</string>
+    <string name="tasker_state_stopped_option">Stopped</string>
+    <!-- Batch 2: Haoke Pro/Utility enhancements -->
+    <string name="auto_media_scan_summary">Notify Android MediaStore when photos, videos, or audio are uploaded</string>
+    <string name="auto_media_scan_title">Auto-refresh gallery after upload</string>
+    <string name="auto_stop_idle_toast">FTP server stopped after %1$d minutes of inactivity</string>
+    <string name="auto_stop_network_summary">Automatically stop the server if your local IP changes or Wi-Fi disconnects</string>
+    <string name="auto_stop_network_title">Stop when Wi-Fi / network changes</string>
+    <string name="auto_stop_network_toast">Local network changed — FTP server stopped</string>
+    <string name="backup_export_failed">Export failed: %1$s</string>
+    <string name="backup_export_password_prompt">Include account passwords in the exported JSON file?</string>
+    <string name="backup_export_success">Configuration exported (%1$d accounts)</string>
+    <string name="backup_export_summary">Save ports, rules, filters, and accounts for migrating to a new device</string>
+    <string name="backup_export_title">Export configuration (JSON)</string>
+    <string name="backup_export_with_passwords">Include Passwords</string>
+    <string name="backup_export_without_passwords">Exclude Passwords (Recommended)</string>
+    <string name="backup_import_failed">Import failed: %1$s</string>
+    <string name="backup_import_success">Configuration restored (%1$d accounts)</string>
+    <string name="backup_import_summary">Restore settings and accounts from a previously exported backup</string>
+    <string name="backup_import_title">Import configuration (JSON)</string>
+    <string name="backup_section_title">Configuration Backup &amp; Restore</string>
+    <string name="cert_generate_failed">Certificate generation failed: %1$s</string>
+    <string name="cert_generate_success">Self-signed FTPS certificate generated and installed</string>
+    <string name="cert_generate_summary">Create a local 2048-bit RSA keystore &amp; truststore automatically (no PC keytool needed)</string>
+    <string name="cert_generate_title">One-tap generate self-signed FTPS certificate</string>
+    <string name="cert_generating_toast">Generating 2048-bit RSA certificate…</string>
+    <string name="clients_dialog_title">Active Connections</string>
+    <string name="clients_dialog_title_count">Active Connections (%1$d)</string>
+    <string name="clients_empty">No clients are currently connected.</string>
+    <string name="clients_kick_action">Disconnect</string>
+    <string name="clients_kick_confirm">Disconnect %1$s (%2$s) immediately?</string>
+    <string name="clients_kick_title">Disconnect client?</string>
+    <string name="clients_kicked_toast">Client disconnected</string>
+    <string name="clipboard_clear_all">Clear All</string>
+    <string name="clipboard_cleared_toast">LAN clipboard cleared</string>
+    <string name="clipboard_copied_toast">Copied to phone clipboard</string>
+    <string name="clipboard_copy_btn">Copy</string>
+    <string name="clipboard_dialog_title">LAN Text Clipboard</string>
+    <string name="clipboard_empty">No shared notes yet. Send text here or from the Web UI.</string>
+    <string name="clipboard_input_hint">Type text or link to share with PC / browser…</string>
+    <string name="clipboard_paste_phone">Send Phone Clipboard</string>
+    <string name="clipboard_send_btn">Send</string>
+    <string name="clipboard_sent_toast">Phone clipboard sent to LAN notes</string>
+    <string name="connection_alert_approve">Ask to Allow / Deny new IP</string>
+    <string name="connection_alert_notify">Notify on new IP</string>
+    <string name="connection_alert_off">Off</string>
+    <string name="connection_alert_title">New device alert &amp; approval</string>
+    <string name="dashboard_btn_clipboard">LAN Notes</string>
+    <string name="dashboard_btn_guest">Temp Share</string>
+    <string name="dashboard_btn_health">Health Check</string>
+    <string name="dashboard_btn_history">History</string>
+    <string name="dashboard_btn_profiles">Profiles</string>
+    <string name="dashboard_btn_qr">QR &amp; Connect</string>
+    <string name="dashboard_btn_trash">Recycle Bin</string>
+    <string name="dashboard_last_transfer">Recent (%1$s): %2$s</string>
+    <string name="dashboard_live_metrics">Clients: %1$d  ↑ %2$s  ↓ %3$s  Total: %4$s</string>
+    <string name="dashboard_more_interfaces">(+%1$d more)</string>
+    <string name="dashboard_status_running">Server Running</string>
+    <string name="dashboard_status_running_profile">Running · %1$s</string>
+    <string name="dashboard_status_stopped">Server Stopped</string>
+    <string name="dashboard_status_stopped_profile">Stopped · %1$s</string>
+    <string name="dashboard_tap_address_hint">Tap address to copy · Tap speed bar for active clients</string>
+    <string name="dashboard_web_address_line">Web UI: %1$s</string>
+    <string name="encoding_gbk">GBK (Legacy Windows / Chinese clients)</string>
+    <string name="encoding_title">Filename character encoding</string>
+    <string name="encoding_utf8">UTF-8 (Recommended, universal)</string>
+    <string name="excluded_patterns_summary">Comma-separated wildcards, e.g. *.tmp, *.bak, Thumbs.db</string>
+    <string name="excluded_patterns_title">Custom excluded patterns</string>
+    <string name="external_pasv_host_summary">Optional public IP or Tailscale/ZeroTier IP for NAT / VPN traversal</string>
+    <string name="external_pasv_host_title">External / VPN PASV IP</string>
+    <string name="filter_section_title">Directory &amp; File Filtering</string>
+    <string name="guest_copied_toast">Guest credentials copied</string>
+    <string name="guest_copy_creds">Copy</string>
+    <string name="guest_create_btn">New Temp Share</string>
+    <string name="guest_dialog_title">Temporary Guest Shares</string>
+    <string name="guest_empty_hint">Create a time-limited or one-shot guest account with restricted folder and permissions.</string>
+    <string name="guest_expires_at">Expires %1$s</string>
+    <string name="guest_expiry_15m">15 minutes</string>
+    <string name="guest_expiry_1h">1 hour</string>
+    <string name="guest_expiry_label">Validity</string>
+    <string name="guest_expiry_oneshot">One-shot (1 transfer)</string>
+    <string name="guest_expiry_until_stop">Until server stops</string>
+    <string name="guest_folder_all">All allowed folders (tap to pick)</string>
+    <string name="guest_generate_now">Create &amp; Show QR</string>
+    <string name="guest_qr_title">Temp Guest: %1$s</string>
+    <string name="guest_revoke">Revoke</string>
+    <string name="guest_revoked_toast">Temporary share revoked</string>
+    <string name="health_battery_ok">Unrestricted — less likely to be killed during long background transfers.</string>
+    <string name="health_battery_title">Battery optimization exemption</string>
+    <string name="health_battery_warn">Battery optimization is active. Large transfers may pause when screen turns off.</string>
+    <string name="health_network_ok">Local network interface detected:</string>
+    <string name="health_network_title">Local Wi-Fi / LAN network</string>
+    <string name="health_notif_ok">Enabled — keeps the server alive and offers quick Copy/Stop buttons.</string>
+    <string name="health_notif_title">Foreground service notification</string>
+    <string name="health_notif_warn">Notifications are blocked. Enable them to keep the foreground service visible and stable.</string>
+    <string name="health_oem_tips">1. Lock this app in the recent apps switcher so the system will not swipe-kill it.
+2. Set Battery usage to Unrestricted / Allow background activity.
+3. If transferring huge files, enable Keep Awake in Advanced Settings.
+4. On public/router Wi-Fi, make sure AP Isolation is turned off if your PC cannot reach the phone.</string>
+    <string name="health_oem_title">Keep-alive tips (%1$s)</string>
+    <string name="health_open_settings">Open Settings</string>
+    <string name="health_open_wifi">Wi-Fi Settings</string>
+    <string name="health_storage_ok">Storage access is configured and ready to serve files.</string>
+    <string name="health_storage_title">Shared storage access</string>
+    <string name="health_storage_warn">No accessible folder is granted yet. Configure storage access before connecting.</string>
+    <string name="health_title">Keep-Alive &amp; Connection Health</string>
+    <string name="hide_android_dir_summary">Prevent accidental browsing or modification inside Android/</string>
+    <string name="hide_android_dir_title">Hide Android/ system directory</string>
+    <string name="hide_dot_files_summary">Hide dot-files and dot-folders from directory listings</string>
+    <string name="hide_dot_files_title">Hide hidden files (starting with .)</string>
+    <string name="history_action_copy_path">Copy file path</string>
+    <string name="history_action_open">Open file</string>
+    <string name="history_action_share">Share file</string>
+    <string name="history_clear">Clear</string>
+    <string name="history_cleared_toast">Transfer history cleared</string>
+    <string name="history_dir_received">Received</string>
+    <string name="history_dir_sent">Sent</string>
+    <string name="history_empty">No completed transfers yet.</string>
+    <string name="history_file_missing">File no longer exists on storage</string>
+    <string name="history_filter_all">All</string>
+    <string name="history_filter_received">Received</string>
+    <string name="history_filter_sent">Sent</string>
+    <string name="history_no_viewer">No app found to open this file type</string>
+    <string name="history_path_copied">Path copied</string>
+    <string name="history_title">Transfer History</string>
+    <string name="idle_stop_10m">After 10 minutes idle</string>
+    <string name="idle_stop_30m">After 30 minutes idle</string>
+    <string name="idle_stop_60m">After 60 minutes idle</string>
+    <string name="idle_stop_off">Never</string>
+    <string name="idle_stop_title">Idle auto-stop</string>
+    <string name="manage_users_count_summary">%1$d of %2$d accounts enabled</string>
+    <string name="manage_users_guest_badge">%1$d temp pass</string>
+    <string name="profile_dropbox_name">Upload Drop-Box</string>
+    <string name="profile_home_name">Home Full Access</string>
+    <string name="profile_office_name">Office Read-Only Safe</string>
+    <string name="profiles_applied_toast">Applied profile: %1$s</string>
+    <string name="profiles_dialog_title">Scenario Profiles</string>
+    <string name="profiles_name_hint">Profile name (e.g. Photo Backup)</string>
+    <string name="profiles_save_current">Save Current…</string>
+    <string name="profiles_saved_toast">Saved profile: %1$s</string>
+    <string name="qr_all_addresses_title">All local interfaces (IPv4 / IPv6):</string>
+    <string name="qr_cheatsheet_body">Quick Connect Guide:
+• Windows Explorer: Paste ftp://... into the address bar
+• macOS Finder: Press Cmd+K (read-only) or use FileZilla/Cyberduck
+• Browser (no app): Turn on Web File Manager and open http://...
+• Android / iOS: Use Files, CX File Explorer, or Solid Explorer</string>
+    <string name="qr_cli_copied">CLI command copied to clipboard</string>
+    <string name="qr_copy_cli">Copy CLI</string>
+    <string name="qr_copy_filezilla">FileZilla XML</string>
+    <string name="qr_dialog_title">Scan or Connect</string>
+    <string name="qr_filezilla_copied">FileZilla XML copied (import via File → Import)</string>
+    <string name="qr_mode_ftp_only">FTP address only (safer)</string>
+    <string name="qr_mode_ftp_with_creds">FTP with username &amp; password</string>
+    <string name="qr_mode_web_ui">Companion Web Browser URL</string>
+    <string name="security_alert_channel_desc">Alerts and Allow/Deny approvals when a new device connects</string>
+    <string name="security_alert_channel_name">Connection Security Alerts</string>
+    <string name="security_approval_allow">Allow &amp; Trust</string>
+    <string name="security_approval_deny">Deny</string>
+    <string name="security_approval_text">%1$s wants to connect via %2$s (30s timeout)</string>
+    <string name="security_approval_title">Allow new device connection?</string>
+    <string name="security_new_device_text">%1$s connected via %2$s</string>
+    <string name="security_new_device_title">New device connected</string>
+    <string name="speed_limit_10m">10 MB/s</string>
+    <string name="speed_limit_20m">20 MB/s</string>
+    <string name="speed_limit_2m">2 MB/s</string>
+    <string name="speed_limit_5m">5 MB/s</string>
+    <string name="speed_limit_title">Transfer speed limit</string>
+    <string name="speed_limit_unlimited">Unlimited</string>
+    <string name="start_on_boot_summary">Start the FTP server automatically after the device restarts (opt-in)</string>
+    <string name="start_on_boot_title">Auto-start after reboot</string>
+    <string name="trash_delete_forever_btn">Delete Permanently</string>
+    <string name="trash_emptied_toast">Recycle Bin emptied</string>
+    <string name="trash_empty_action">Empty</string>
+    <string name="trash_empty_confirm">Permanently delete all items in the Recycle Bin? This cannot be undone.</string>
+    <string name="trash_empty_state">Recycle Bin is empty.
+Turn on protection above to guard against accidental remote deletes.</string>
+    <string name="trash_protection_summary">Move remote DELE/RMD deletions into .SwiFTP_Trash instead of deleting permanently</string>
+    <string name="trash_protection_title">Protect deletions (Recycle Bin)</string>
+    <string name="trash_restore_btn">Restore</string>
+    <string name="trash_restore_failed">Could not restore item</string>
+    <string name="trash_restored_toast">Restored: %1$s</string>
+    <string name="trash_title">Recycle Bin</string>
+    <string name="user_disabled_tag">Disabled</string>
+    <string name="user_enabled_label">Account enabled</string>
+    <string name="user_gen_pass">Strong Pass</string>
+    <string name="user_hide_pass">Hide</string>
+    <string name="user_pass_generated">Strong password generated</string>
+    <string name="user_perm_badge">Permission: %1$s</string>
+    <string name="user_perm_read_only">Read-only</string>
+    <string name="user_perm_read_write">Read &amp; Write</string>
+    <string name="user_perm_title">Access permission</string>
+    <string name="user_perm_upload_only">Upload-only</string>
+    <string name="user_show_pass">Show</string>
+    <string name="web_companion_port_title">Web UI port</string>
+    <string name="web_companion_summary">Browse, upload, download ZIP &amp; share text directly in any desktop browser (no FTP client needed)</string>
+    <string name="web_companion_title">Web File Manager &amp; LAN Clipboard</string>
+    <!-- Style A Glacial Frosted UI + Haoke Signed Updates -->
+    <string name="about_haoke_source_repo_text">Modified GPLv3 source: https://github.com/zh1414319052-lgtm/swiftp-haoke</string>
+    <string name="about_haoke_tools_btn">Haoke Tools</string>
+    <string name="about_third_party_notices">Third-party open-source components: ZXing Core (Apache-2.0), AndroidX / Material Components (Apache-2.0), Gson (Apache-2.0), TaskerPluginLibrary (MIT). App icon redesigned for this community edition; upstream SwiFTP artwork since 2012 remains copyrighted by Pieter Pareit.</string>
+    <string name="haoke_update_check_btn">Check for Haoke updates</string>
+    <string name="haoke_update_checking">Checking signed Haoke update manifest…</string>
+    <string name="haoke_update_dialog_title">Haoke Update Available</string>
+    <string name="haoke_update_error">Unable to verify update manifest right now. Please try again later.</string>
+    <string name="haoke_update_ignore">Ignore this version</string>
+    <string name="haoke_update_later">Later</string>
+    <string name="haoke_update_new_version_line">New version: %1$s</string>
+    <string name="haoke_update_open_page">Open release page</string>
+    <string name="haoke_update_up_to_date">You are already on the latest Haoke release.</string>
+    <string name="home_advanced_summary">Port %1$d · %2$s · %3$s · %4$s</string>
+    <string name="home_footer_about_license">About &amp; License</string>
+    <string name="home_ftps_plain">FTP Standard</string>
+    <string name="home_ftps_ready">FTPS Enabled</string>
+    <string name="home_health_all_ok">%1$d/4 All Good</string>
+    <string name="home_health_partial">%1$d/4 Ready · Tap to check</string>
+    <string name="home_health_tile_title">Keep-Alive Health</string>
+    <string name="home_manage_clients">Clients ›</string>
+    <string name="home_metric_download">Download</string>
+    <string name="home_metric_total">Total</string>
+    <string name="home_metric_upload">Upload</string>
+    <string name="home_net_offline">No LAN connection</string>
+    <string name="home_net_ready">Wi-Fi · LAN Ready</string>
+    <string name="home_no_recent_transfer">Waiting for file transfers…</string>
+    <string name="home_quick_tools_count">7 utilities</string>
+    <string name="home_quick_tools_title">Quick Tools</string>
+    <string name="home_running_clients_hint">%1$d connected · Tap URL to copy</string>
+    <string name="home_web_row_summary">Browser upload &amp; clipboard · Port %1$d</string>
+    <string name="add_user_label">Add user</string>
+    <string name="fix_action">Fix</string>
+</resources>

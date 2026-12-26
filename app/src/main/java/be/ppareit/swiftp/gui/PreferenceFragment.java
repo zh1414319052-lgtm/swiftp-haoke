@@ -21,9 +21,11 @@ package be.ppareit.swiftp.gui;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -34,8 +36,11 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
@@ -49,11 +54,14 @@ import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceScreen;
 import androidx.preference.TwoStatePreference;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.SimpleItemAnimator;
 
 import android.text.InputType;
 import android.text.TextUtils;
 import android.text.util.Linkify;
 import android.util.ArraySet;
+import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -69,6 +77,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.InetAddress;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -81,13 +90,20 @@ import be.ppareit.swiftp.KeepAwake;
 import be.ppareit.swiftp.R;
 import be.ppareit.swiftp.Util;
 import be.ppareit.swiftp.server.ServerProblem;
+import be.ppareit.swiftp.server.UserPermission;
 import be.ppareit.swiftp.users.FtpUser;
+import be.ppareit.swiftp.users.TempGuestStore;
 import be.ppareit.swiftp.users.UserStore;
 import be.ppareit.swiftp.utils.AllowedFolders;
+import be.ppareit.swiftp.utils.ConfigBackupManager;
 import be.ppareit.swiftp.utils.FTPSSockets;
 import be.ppareit.swiftp.utils.LegacyStoragePermission;
+import be.ppareit.swiftp.utils.LocalNetwork;
+import be.ppareit.swiftp.utils.SelfSignedCertGenerator;
 import be.ppareit.swiftp.utils.StorageAccessMode;
 import be.ppareit.swiftp.utils.StorageAccessModeStore;
+import be.ppareit.swiftp.utils.TrafficSnapshot;
+import be.ppareit.swiftp.utils.TransferMonitor;
 import be.ppareit.swiftp.utils.Tv;
 
 import be.ppareit.swiftp.utils.Logging;
@@ -104,11 +120,63 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
 
     private static final SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(App.getAppContext());
 
-    private Handler mHandler = new Handler();
+    private final Handler mHandler = new Handler(Looper.getMainLooper());
 
     // For a FIX that has nothing to choose, Storage access is not needed to ask
     private final FullAccessRequest fullAccess =
             new FullAccessRequest(this, granted -> updateAllowedFoldersPref());
+
+    private boolean pendingExportWithPasswords = false;
+
+    private final ActivityResultLauncher<String> exportBackupLauncher =
+            registerForActivityResult(new ActivityResultContracts.CreateDocument("application/json"), uri -> {
+                if (uri == null || getContext() == null) return;
+                final Context appCtx = getContext().getApplicationContext();
+                final boolean withPasswords = pendingExportWithPasswords;
+                new Thread(() -> {
+                    ConfigBackupManager.Result res =
+                            ConfigBackupManager.exportToUri(appCtx, uri, withPasswords);
+                    mHandler.post(() -> {
+                        if (!isAdded()) return;
+                        if (res.getOk()) {
+                            Toast.makeText(requireContext(),
+                                    getString(R.string.backup_export_success, res.getUserCount()),
+                                    Toast.LENGTH_LONG).show();
+                        } else {
+                            Toast.makeText(requireContext(),
+                                    getString(R.string.backup_export_failed,
+                                            res.getError() == null ? "" : res.getError()),
+                                    Toast.LENGTH_LONG).show();
+                        }
+                    });
+                }, "SwiFTP-BackupExport").start();
+            });
+
+    private final ActivityResultLauncher<String[]> importBackupLauncher =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri == null || getContext() == null) return;
+                final Context appCtx = getContext().getApplicationContext();
+                new Thread(() -> {
+                    ConfigBackupManager.Result res =
+                            ConfigBackupManager.importFromUri(appCtx, uri);
+                    mHandler.post(() -> {
+                        if (!isAdded()) return;
+                        if (res.getOk()) {
+                            Toast.makeText(requireContext(),
+                                    getString(R.string.backup_import_success, res.getUserCount()),
+                                    Toast.LENGTH_LONG).show();
+                            if (getActivity() != null) {
+                                getActivity().recreate();
+                            }
+                        } else {
+                            Toast.makeText(requireContext(),
+                                    getString(R.string.backup_import_failed,
+                                            res.getError() == null ? "" : res.getError()),
+                                    Toast.LENGTH_LONG).show();
+                        }
+                    });
+                }, "SwiFTP-BackupImport").start();
+            });
 
     /** How long the reason a start failed stays in the switch summary. */
     private static final long FAILURE_SHOWN_MS = 10_000;
@@ -119,6 +187,15 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
     @Override
     public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
         setPreferencesFromResource(R.xml.preferences, rootKey);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        RecyclerView rv = getListView();
+        if (rv != null && rv.getItemAnimator() instanceof SimpleItemAnimator) {
+            ((SimpleItemAnimator) rv.getItemAnimator()).setSupportsChangeAnimations(false);
+        }
     }
 
     @NonNull
@@ -148,15 +225,92 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
             });
         }
 
-        TwoStatePreference runningPref = findPref("running_switch");
-        if (runningPref != null) {
-            updateRunningState();
-            runningPref.setOnPreferenceChangeListener((preference, newValue) -> {
-                if ((Boolean) newValue) {
-                    FsService.start();
-                } else {
-                    FsService.stop();
+        ServerDashboardPreference dashboard = findPref("server_dashboard");
+        if (dashboard != null) {
+            dashboard.setCallbacks(new ServerDashboardPreference.Callbacks() {
+                @Override
+                public void onToggleServer(boolean start) {
+                    if (start) {
+                        FsService.start();
+                    } else {
+                        FsService.stop();
+                    }
                 }
+
+                @Override
+                public void onCopyFtpAddress() {
+                    copyPrimaryServerAddress();
+                }
+
+                @Override
+                public void onCopyWebAddress() {
+                    copyWebCompanionAddress();
+                }
+
+                @Override
+                public void onOpenActiveClients() {
+                    if (getContext() != null) {
+                        FeatureDialogs.showActiveClientsDialog(getContext());
+                    }
+                }
+
+                @Override
+                public void onOpenQr() {
+                    if (getContext() != null) {
+                        QrConnectDialog.show(getContext());
+                    }
+                }
+
+                @Override
+                public void onOpenTempGuest() {
+                    if (getContext() != null) {
+                        FeatureDialogs.showTempGuestDialog(getContext());
+                    }
+                }
+
+                @Override
+                public void onOpenHistory() {
+                    if (getActivity() != null) {
+                        startActivity(new Intent(getActivity(), TransferHistoryActivity.class));
+                    }
+                }
+
+                @Override
+                public void onOpenTrash() {
+                    if (getActivity() != null) {
+                        startActivity(new Intent(getActivity(), TrashActivity.class));
+                    }
+                }
+
+                @Override
+                public void onOpenClipboard() {
+                    if (getContext() != null) {
+                        FeatureDialogs.showLanClipboardDialog(getContext());
+                    }
+                }
+
+                @Override
+                public void onOpenProfiles() {
+                    if (getContext() != null) {
+                        FeatureDialogs.showSceneProfilesDialog(
+                                getContext(), PreferenceFragment.this::refreshAllMainPrefs);
+                    }
+                }
+
+                @Override
+                public void onOpenHealth() {
+                    if (getActivity() != null) {
+                        startActivity(new Intent(getActivity(), HealthCheckActivity.class));
+                    }
+                }
+            });
+            updateRunningState();
+        }
+
+        TwoStatePreference webCompanionPref = findPref("enable_web_companion");
+        if (webCompanionPref != null) {
+            webCompanionPref.setOnPreferenceChangeListener((preference, newValue) -> {
+                FsService.restart();
                 return true;
             });
         }
@@ -231,8 +385,8 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
         if (portNumberPref != null) {
             portNumberPref.setSummary(String.valueOf(FsSettings.getPortNumber()));
             portNumberPref.setOnPreferenceChangeListener((preference, newValue) -> {
-                String newPortNumberString = (String) newValue;
-                if (preference.getSummary().equals(newPortNumberString))
+                String newPortNumberString = newValue == null ? "" : ((String) newValue).trim();
+                if (newPortNumberString.equals(preference.getSummary()))
                     return false;
                 int portNumber = 0;
                 try {
@@ -246,7 +400,8 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
                             Toast.LENGTH_LONG).show();
                     return false;
                 }
-                preference.setSummary(newPortNumberString);
+                String normalized = String.valueOf(portNumber);
+                preference.setSummary(normalized);
                 FsService.restart();
                 return true;
             });
@@ -333,10 +488,10 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
             });
         }
 
-        Preference logCheckbox = findPref("enableLogging");
+        Preference logCheckbox = findPref("enable_logging");
         if (logCheckbox != null) {
             logCheckbox.setOnPreferenceChangeListener((preference, newValue) -> {
-                if (!(boolean) newValue) new Logging().clearLog();
+                if (!(boolean) newValue) Logging.clearLogFile();
                 return true;
             });
         }
@@ -346,8 +501,16 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
         EditTextPreference pasvRangeLow = findPref("portRangePasvLow");
         if (pasvRangeLow != null) {
             pasvRangeLow.setOnPreferenceChangeListener((preference, newValue) -> {
-                String lowDefault = getContext().getString(R.string.portnumber_default_pasv_low);
-                preference.setSummary(checkNewPortValue((String) newValue, lowDefault));
+                String lowDefault = requireContext().getString(R.string.portnumber_default_pasv_low);
+                String validated = validatePasvPortValue((String) newValue, lowDefault);
+                if (validated == null) {
+                    Toast.makeText(getActivity(),
+                            R.string.port_range_validation_error,
+                            Toast.LENGTH_LONG).show();
+                    return false;
+                }
+                preference.setSummary(validated);
+                FsService.restart();
                 return true;
             });
             pasvRangeLow.setSummary(FsSettings.getPortRangeLowString());
@@ -358,29 +521,49 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
         EditTextPreference pasvRangeHigh = findPref("portRangePasvHigh");
         if (pasvRangeHigh != null) {
             pasvRangeHigh.setOnPreferenceChangeListener((preference, newValue) -> {
-                String highDefault = getContext().getString(R.string.portnumber_default_pasv_high);
-                preference.setSummary(checkNewPortValue((String) newValue, highDefault));
+                String highDefault = requireContext().getString(R.string.portnumber_default_pasv_high);
+                String validated = validatePasvPortValue((String) newValue, highDefault);
+                if (validated == null) {
+                    Toast.makeText(getActivity(),
+                            R.string.port_range_validation_error,
+                            Toast.LENGTH_LONG).show();
+                    return false;
+                }
+                preference.setSummary(validated);
+                FsService.restart();
                 return true;
             });
             pasvRangeHigh.setSummary(FsSettings.getPortRangeHighString());
         }
 
-        // Allows user to choos the TLS implicit port
+        // Allows user to choose the TLS implicit port
         EditTextPreference impicitPort = findPref("portNumImplicit");
         if (impicitPort != null) {
-            String implicitPortDefault = getContext().getString(R.string.portnumber_default_implicit);
+            String implicitPortDefault = requireContext().getString(R.string.portnumber_default_implicit);
             impicitPort.setOnPreferenceChangeListener((preference, newValue) -> {
-                String iport = (String) newValue;
-                if (iport.isEmpty()) iport = implicitPortDefault;
-                preference.setSummary(iport);
+                String raw = newValue == null ? "" : ((String) newValue).trim();
+                String iport = raw.isEmpty() ? implicitPortDefault : raw;
+                int portNumber = -1;
+                try {
+                    portNumber = Integer.parseInt(iport);
+                } catch (NumberFormatException ignored) {
+                }
+                if (portNumber < 1 || portNumber > 65535) {
+                    Toast.makeText(getActivity(),
+                            R.string.port_implicit_validation_error,
+                            Toast.LENGTH_LONG).show();
+                    return false;
+                }
+                String normalized = String.valueOf(portNumber);
+                preference.setSummary(normalized);
                 CheckBoxPreference enableImplicit = findPref("enableImplicitPort");
                 if (enableImplicit != null && enableImplicit.isChecked()) {
-                    enableImplicit.setSummary((String) newValue);
+                    enableImplicit.setSummary(normalized);
                 }
                 FsService.restart();
                 return true;
             });
-            impicitPort.setSummary(FsSettings.getImplicitPortString());
+            impicitPort.setSummary(String.valueOf(FsSettings.getPortNumberImplicit()));
         }
 
         // Enables use of the TLS implicit port so that users can keep this port disabled if not using it.
@@ -388,18 +571,18 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
         if (enableImplicit != null) {
             enableImplicit.setOnPreferenceChangeListener((preference, newValue) -> {
                 if ((boolean) newValue) {
-                    String pni = FsSettings.getImplicitPortString();
-                    preference.setSummary(pni);
+                    preference.setSummary(String.valueOf(FsSettings.getPortNumberImplicit()));
                 } else {
-                    preference.setSummary("Use explicit");
+                    preference.setSummary(R.string.enable_tls_implicit_off_summary);
                 }
                 FsService.restart();
                 return true;
             });
-            String enableImplicitSum = FsSettings.getImplicitPortString();
-            if (enableImplicitSum.isEmpty()) enableImplicitSum = "Use explicit";
-            else enableImplicit.setSummary(enableImplicitSum);
-            enableImplicit.setSummary(enableImplicitSum);
+            if (enableImplicit.isChecked()) {
+                enableImplicit.setSummary(String.valueOf(FsSettings.getPortNumberImplicit()));
+            } else {
+                enableImplicit.setSummary(R.string.enable_tls_implicit_off_summary);
+            }
         }
 
         // Allows the user to import the keystore certificate
@@ -412,7 +595,7 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
                     FTPSSockets.deleteKeyStore();
                     certKeystore.setSummary(getString(R.string.found_x));
                     EditTextPreference certPass = findPref("certPassword");
-                    if (certPass != null) {
+                    if (certPass != null && certPass.getSummary() != null) {
                         String passSum = certPass.getSummary().toString();
                         if (passSum.contains(getString(R.string.found_check_green))) {
                             passSum = passSum.replace(getString(R.string.found_check_green),
@@ -603,7 +786,9 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
                     FsSettings.putIPList(allowList1);
                     updateIPListWithChangesFromOtherSettings();
                 }
-                new Handler().postDelayed(() -> clearUnusedIPs.setChecked(false), 1000);
+                mHandler.postDelayed(() -> {
+                    if (isAdded()) clearUnusedIPs.setChecked(false);
+                }, 1000);
                 return true;
             });
         }
@@ -716,6 +901,149 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
                 return true;
             });
         }
+
+        EditTextPreference webPortPref = findPref("web_companion_port");
+        if (webPortPref != null) {
+            webPortPref.setSummary(String.valueOf(FsSettings.getWebCompanionPort()));
+            webPortPref.setOnPreferenceChangeListener((preference, newValue) -> {
+                String raw = newValue == null ? "" : ((String) newValue).trim();
+                int port = -1;
+                try {
+                    port = Integer.parseInt(raw);
+                } catch (NumberFormatException ignored) {
+                }
+                if (port < 1024 || port > 65535) {
+                    Toast.makeText(getActivity(),
+                            R.string.port_range_validation_error,
+                            Toast.LENGTH_LONG).show();
+                    return false;
+                }
+                preference.setSummary(String.valueOf(port));
+                FsService.restart();
+                return true;
+            });
+        }
+
+        EditTextPreference externalPasvPref = findPref("external_pasv_host");
+        if (externalPasvPref != null) {
+            String curHost = FsSettings.getExternalPasvHost();
+            externalPasvPref.setSummary(curHost.isEmpty()
+                    ? getString(R.string.external_pasv_host_summary) : curHost);
+            externalPasvPref.setOnPreferenceChangeListener((preference, newValue) -> {
+                String host = newValue == null ? "" : ((String) newValue).trim();
+                preference.setSummary(host.isEmpty()
+                        ? getString(R.string.external_pasv_host_summary) : host);
+                return true;
+            });
+        }
+
+        EditTextPreference excludedPatternsPref = findPref("excluded_path_patterns");
+        if (excludedPatternsPref != null) {
+            String curPatterns = FsSettings.getExcludedPatternsRaw().trim();
+            excludedPatternsPref.setSummary(curPatterns.isEmpty()
+                    ? getString(R.string.excluded_patterns_summary) : curPatterns);
+            excludedPatternsPref.setOnPreferenceChangeListener((preference, newValue) -> {
+                String val = newValue == null ? "" : ((String) newValue).trim();
+                preference.setSummary(val.isEmpty()
+                        ? getString(R.string.excluded_patterns_summary) : val);
+                return true;
+            });
+        }
+
+        ListPreference encodingPref = findPref("filename_encoding");
+        if (encodingPref != null) {
+            encodingPref.setOnPreferenceChangeListener((preference, newValue) -> {
+                FsService.restart();
+                return true;
+            });
+        }
+
+        ListPreference idleStopPref = findPref("idle_auto_stop_minutes");
+        if (idleStopPref != null) {
+            idleStopPref.setOnPreferenceChangeListener((preference, newValue) -> {
+                FsService.restart();
+                return true;
+            });
+        }
+
+        CheckBoxPreference autoStopNetPref = findPref("auto_stop_on_network_change");
+        if (autoStopNetPref != null) {
+            autoStopNetPref.setOnPreferenceChangeListener((preference, newValue) -> {
+                FsService.restart();
+                return true;
+            });
+        }
+
+        Preference genCertPref = findPref("generate_self_signed_cert");
+        if (genCertPref != null) {
+            genCertPref.setOnPreferenceClickListener(preference -> {
+                preference.setEnabled(false);
+                Toast.makeText(requireContext(), R.string.cert_generating_toast, Toast.LENGTH_SHORT).show();
+                new Thread(() -> {
+                    SelfSignedCertGenerator.GenerationResult res =
+                            SelfSignedCertGenerator.generateAndInstall();
+                    mHandler.post(() -> {
+                        if (!isAdded()) return;
+                        preference.setEnabled(true);
+                        if (res.getSuccess()) {
+                            String green = getString(R.string.found_check_green);
+                            CheckBoxPreference ks = findPref("certKeyStore");
+                            if (ks != null) {
+                                ks.setChecked(true);
+                                ks.setSummary(green);
+                            }
+                            CheckBoxPreference ts = findPref("certTrustStore");
+                            if (ts != null) {
+                                ts.setChecked(true);
+                                ts.setSummary(green);
+                            }
+                            EditTextPreference cp = findPref("certPassword");
+                            if (cp != null) {
+                                cp.setSummary(green + " " + sp.getString("certPassStar", ""));
+                            }
+                            Toast.makeText(requireContext(),
+                                    R.string.cert_generate_success,
+                                    Toast.LENGTH_LONG).show();
+                            FsService.restart();
+                        } else {
+                            Toast.makeText(requireContext(),
+                                    getString(R.string.cert_generate_failed,
+                                            res.getErrorMessage() == null ? "" : res.getErrorMessage()),
+                                    Toast.LENGTH_LONG).show();
+                        }
+                    });
+                }, "SwiFTP-CertGen").start();
+                return true;
+            });
+        }
+
+        Preference exportConfigPref = findPref("backup_export_config");
+        if (exportConfigPref != null) {
+            exportConfigPref.setOnPreferenceClickListener(preference -> {
+                new AlertDialog.Builder(requireContext())
+                        .setTitle(R.string.backup_export_title)
+                        .setMessage(R.string.backup_export_password_prompt)
+                        .setPositiveButton(R.string.backup_export_without_passwords, (d, w) -> {
+                            pendingExportWithPasswords = false;
+                            exportBackupLauncher.launch("swiftp-config.json");
+                        })
+                        .setNeutralButton(R.string.backup_export_with_passwords, (d, w) -> {
+                            pendingExportWithPasswords = true;
+                            exportBackupLauncher.launch("swiftp-config.json");
+                        })
+                        .setNegativeButton(R.string.cancel, null)
+                        .show();
+                return true;
+            });
+        }
+
+        Preference importConfigPref = findPref("backup_import_config");
+        if (importConfigPref != null) {
+            importConfigPref.setOnPreferenceClickListener(preference -> {
+                importBackupLauncher.launch(new String[]{"application/json", "text/plain", "*/*"});
+                return true;
+            });
+        }
     }
 
     /*
@@ -732,15 +1060,69 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
     }
 
     /*
-     * Basically a validation of the port.
-     * 0 value can be used to return back to random.
-     * */
-    private String checkNewPortValue(String newValue, String defaultPortValue) {
-        String port = newValue;
-        if (port.isEmpty()) port = defaultPortValue;
-        int high = Integer.parseInt(port);
-        if (high < 0) port = "0"; // Negatives are not ever valid.
-        return port;
+     * Validates a passive data port boundary: 0 (automatic) or 1024..65535.
+     * Returns null when invalid so the caller can reject the edit without crashing.
+     */
+    @Nullable
+    private String validatePasvPortValue(@Nullable String newValue, String defaultPortValue) {
+        String raw = newValue == null ? "" : newValue.trim();
+        String port = raw.isEmpty() ? defaultPortValue : raw;
+        try {
+            int parsed = Integer.parseInt(port);
+            if (parsed == 0 || (parsed >= 1024 && parsed <= 65535)) {
+                return String.valueOf(parsed);
+            }
+        } catch (NumberFormatException ignored) {
+        }
+        return null;
+    }
+
+    private void copyPrimaryServerAddress() {
+        Context context = getContext();
+        if (context == null) return;
+        String primaryUrl = FsNotification.getPrimaryFtpUrl();
+        if (primaryUrl == null) {
+            Toast.makeText(context, R.string.running_summary_failed_to_get_ip_address,
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        ClipboardManager clipboard =
+                (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard != null) {
+            clipboard.setPrimaryClip(ClipData.newPlainText("FTP URL", primaryUrl));
+            Toast.makeText(context, getString(R.string.server_address_copied, primaryUrl),
+                    Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void copyWebCompanionAddress() {
+        Context context = getContext();
+        if (context == null) return;
+        String webUrl = FsNotification.getWebCompanionUrl();
+        if (webUrl == null) {
+            Toast.makeText(context, R.string.running_summary_failed_to_get_ip_address,
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        ClipboardManager clipboard =
+                (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard != null) {
+            clipboard.setPrimaryClip(ClipData.newPlainText("Web URL", webUrl));
+            Toast.makeText(context, getString(R.string.server_address_copied, webUrl),
+                    Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void refreshAllMainPrefs() {
+        if (!isAdded()) return;
+        TwoStatePreference webPref = findPref("enable_web_companion");
+        if (webPref != null) {
+            webPref.setChecked(FsSettings.isWebCompanionEnabled());
+        }
+        updateRunningState();
+        updateUsersPref();
+        updateAllowedFoldersPref();
+        updateServerProblemPref();
     }
 
     /*
@@ -765,6 +1147,7 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
      * */
     private void updateIPListWithChangesFromOtherSettings() {
         MultiSelectListPreference ipList1 = findPref("ip_list");
+        if (ipList1 == null) return;
         Set<String> list1 = FsSettings.getIPList();
         Set<String> allowList1 = FsSettings.getAllowList();
         CharSequence[] cs1 = new CharSequence[0];
@@ -884,6 +1267,7 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
         filter.addAction(FsService.ACTION_STOPPED);
         filter.addAction(FsService.ACTION_FAILEDTOSTART);
         filter.addAction(FsService.ACTION_PROBLEM_CHANGED);
+        filter.addAction(TransferMonitor.ACTION_STATS_UPDATED);
 
         // Our own actions only, so no other app can drive the screen state.
         ContextCompat.registerReceiver(requireActivity(), mFsActionsReceiver, filter,
@@ -895,7 +1279,14 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
         super.onPause();
 
         Cat.v("onPause: Unregistering the FTPServer actions");
+        mHandler.removeCallbacksAndMessages(null);
         requireActivity().unregisterReceiver(mFsActionsReceiver);
+    }
+
+    @Override
+    public void onDestroy() {
+        mHandler.removeCallbacksAndMessages(null);
+        super.onDestroy();
     }
 
     @Override
@@ -915,29 +1306,40 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
     }
 
     /*
-     * Imports the user provided certificate file, tests it, and provides visual working state.
+     * Imports the user provided certificate file on a background thread, tests it, and updates UI.
      * */
     private void importCertFromIntentResult(Uri uri, String certFilename, String certPrefKey) {
-        importCertFile(uri, certFilename);
-        CheckBoxPreference certPref = findPref(certPrefKey);
-        if (isCertFileFound(certFilename)) {
-            certPref.setSummary(getString(R.string.found_check));
-            if (FTPSSockets.getCertPass().length > 0) {
-                if (FTPSSockets.checkTrustStore()) {
-                    certPref.setSummary(getString(R.string.found_check_green));
-                    if (FTPSSockets.checkKeyStore()) {
-                        EditTextPreference certPass = findPref("certPassword");
-                        String s = certPass.getSummary().toString();
-                        s = getString(R.string.found_check_green) + s.substring(1);
-                        certPass.setSummary(s);
+        new Thread(() -> {
+            importCertFile(uri, certFilename);
+            final boolean found = isCertFileFound(certFilename);
+            final boolean hasPass = found && FTPSSockets.getCertPass().length > 0;
+            final boolean trustGood = hasPass && FTPSSockets.checkTrustStore();
+            final boolean keyGood = trustGood && FTPSSockets.checkKeyStore();
+            mHandler.post(() -> {
+                if (!isAdded()) return;
+                CheckBoxPreference certPref = findPref(certPrefKey);
+                if (certPref == null) return;
+                if (found) {
+                    certPref.setSummary(getString(R.string.found_check));
+                    if (trustGood) {
+                        certPref.setSummary(getString(R.string.found_check_green));
+                        if (keyGood) {
+                            EditTextPreference certPass = findPref("certPassword");
+                            if (certPass != null && certPass.getSummary() != null) {
+                                String s = certPass.getSummary().toString();
+                                if (!s.isEmpty()) {
+                                    certPass.setSummary(getString(R.string.found_check_green) + s.substring(1));
+                                }
+                            }
+                        }
                     }
+                    FsService.restart();
+                } else {
+                    certPref.setChecked(false);
+                    certPref.setSummary(getString(R.string.found_x));
                 }
-            }
-            FsService.restart();
-        } else {
-            certPref.setChecked(false);
-            certPref.setSummary(getString(R.string.found_x));
-        }
+            });
+        }, "SwiFTP-CertImport").start();
     }
 
     /*
@@ -1021,17 +1423,28 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
         if (manageUsersPref == null) return;
         List<FtpUser> users = UserStore.INSTANCE.users();
         boolean anonymousAllowed = FsSettings.allowAnonymous();
-        final String summary;
+        int activeGuests = TempGuestStore.activeGuests().size();
+        int enabledCount = 0;
+        for (FtpUser u : users) {
+            if (u.getEnabled()) enabledCount++;
+        }
+        String summary;
         switch (users.size()) {
             case 0:
                 summary = getString(R.string.manage_users_no_users);
                 break;
             case 1:
                 FtpUser user = users.get(0);
-                summary = user.getUsername() + ":" + user.getPassword();
+                String permLabel = permissionLabel(user.accessPermission());
+                summary = user.getEnabled()
+                        ? user.getUsername() + " (" + permLabel + ")"
+                        : user.getUsername() + " (" + getString(R.string.user_disabled_tag) + ")";
                 break;
             default:
-                summary = getString(R.string.manage_users_multiple_users);
+                summary = getString(R.string.manage_users_count_summary, enabledCount, users.size());
+        }
+        if (activeGuests > 0) {
+            summary = summary + " · " + getString(R.string.manage_users_guest_badge, activeGuests);
         }
         // anonymous is edited on that same screen, so it has to show up here as well
         if (anonymousAllowed) {
@@ -1039,7 +1452,7 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
         } else {
             manageUsersPref.setSummary(summary);
         }
-        manageUsersPref.setShowFix(users.isEmpty() && !anonymousAllowed);
+        manageUsersPref.setShowFix(!UserStore.hasAnyActiveLogin());
         // a user kept in a folder that is not shared any more is refused, so it belongs here
         // rather than only on the screen behind this line
         List<FtpUser> stranded = UserStore.INSTANCE.strandedUsers();
@@ -1050,43 +1463,98 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
         }
     }
 
+    private String permissionLabel(UserPermission permission) {
+        if (permission == UserPermission.READ_ONLY) {
+            return getString(R.string.user_perm_read_only);
+        } else if (permission == UserPermission.UPLOAD_ONLY) {
+            return getString(R.string.user_perm_upload_only);
+        }
+        return getString(R.string.user_perm_read_write);
+    }
+
     /**
-     * Display helpful message in the summary about the state of the ftp server. When the
-     * server is running, display the ip address to reach it. When there was
-     * a failure starting the server, let this know.
+     * Display helpful status, endpoints, and live traffic metrics in the top dashboard card.
      */
     private void updateRunningState() {
-        Resources res = getResources();
-        TwoStatePreference runningPref = findPref("running_switch");
-        if (runningPref == null) return;
+        ServerDashboardPreference dashboard = findPref("server_dashboard");
+        if (dashboard == null) return;
+        String activeProfile = FsSettings.getActiveProfileName();
         if (FsService.isRunning()) {
-            runningPref.setChecked(true);
             failureSummary = 0;
-            // Fill in the FTP server address
-            InetAddress address = FsService.getLocalInetAddress();
-            if (address == null) {
+            List<InetAddress> ipv4s = LocalNetwork.getAllAddresses();
+            List<InetAddress> ipv6s = LocalNetwork.getAllIpv6Addresses();
+            String statusTitle = activeProfile.isEmpty()
+                    ? getString(R.string.dashboard_status_running)
+                    : getString(R.string.dashboard_status_running_profile, activeProfile);
+            if (ipv4s.isEmpty() && ipv6s.isEmpty()) {
                 Cat.v("Unable to retrieve wifi ip address");
-                runningPref.setSummary(R.string.running_summary_failed_to_get_ip_address);
+                dashboard.updateState(
+                        true,
+                        statusTitle,
+                        getString(R.string.running_summary_failed_to_get_ip_address),
+                        null,
+                        null,
+                        null);
                 return;
             }
-            String ipText = "ftp://" + address.getHostAddress() + ":" + FsSettings.getPortNumber();
-            if (FsSettings.isImplicitUsed()) ipText += ", " + FsSettings.getPortNumberImplicit();
-            ipText += "/";
-            String summary = res.getString(R.string.running_summary_started, ipText);
-            runningPref.setSummary(summary);
+            int port = FsSettings.getPortNumber();
+            String ftpAddr = FsNotification.getServerAddressText();
+            if ("-".equals(ftpAddr) && !ipv6s.isEmpty()) {
+                ftpAddr = FsNotification.formatFtpUrl(ipv6s.get(0), port);
+            }
+            int extraCount = ipv4s.isEmpty()
+                    ? Math.max(0, ipv6s.size() - 1)
+                    : Math.max(0, ipv4s.size() - 1) + ipv6s.size();
+            if (extraCount > 0) {
+                ftpAddr = ftpAddr + "  " + getString(R.string.dashboard_more_interfaces, extraCount);
+            }
+
+            String webAddr = null;
+            if (FsService.isWebCompanionRunning()) {
+                String webUrl = FsNotification.getWebCompanionUrl();
+                if (webUrl != null) {
+                    webAddr = getString(R.string.dashboard_web_address_line, webUrl);
+                }
+            }
+
+            TrafficSnapshot snap = TransferMonitor.snapshot();
+            StringBuilder metrics = new StringBuilder(getString(
+                    R.string.dashboard_live_metrics,
+                    snap.getActiveClients(),
+                    TransferMonitor.formatSpeed(snap.getUploadBytesPerSec()),
+                    TransferMonitor.formatSpeed(snap.getDownloadBytesPerSec()),
+                    TransferMonitor.formatBytes(snap.getTotalUploadBytes() + snap.getTotalDownloadBytes())));
+            if (!snap.getLastFileName().isEmpty()) {
+                metrics.append('\n').append(getString(
+                        R.string.dashboard_last_transfer,
+                        snap.getLastDirection(),
+                        snap.getLastFileName()));
+            }
+            dashboard.updateState(
+                    true,
+                    statusTitle,
+                    getString(R.string.dashboard_tap_address_hint),
+                    ftpAddr,
+                    webAddr,
+                    metrics.toString());
         } else {
-            runningPref.setChecked(false);
+            String statusTitle = activeProfile.isEmpty()
+                    ? getString(R.string.dashboard_status_stopped)
+                    : getString(R.string.dashboard_status_stopped_profile, activeProfile);
+            String subtitle;
             if (failureSummary != 0) {
-                runningPref.setSummary(failureSummary);
+                subtitle = getString(failureSummary);
                 // Cleared on a timer rather than on the next broadcast, because the next
                 // broadcast is the ACTION_STOPPED that trails the failure.
                 mHandler.postDelayed(() -> {
+                    if (!isAdded()) return;
                     failureSummary = 0;
                     updateRunningState();
                 }, FAILURE_SHOWN_MS);
             } else {
-                runningPref.setSummary(R.string.running_summary_stopped);
+                subtitle = getString(R.string.running_summary_stopped);
             }
+            dashboard.updateState(false, statusTitle, subtitle, null, null, null);
         }
     }
 
@@ -1140,6 +1608,10 @@ public class PreferenceFragment extends PreferenceFragmentCompat {
         public void onReceive(Context context, Intent intent) {
             Cat.v("action received: " + intent.getAction());
             if (intent.getAction() == null) {
+                return;
+            }
+            if (intent.getAction().equals(TransferMonitor.ACTION_STATS_UPDATED)) {
+                updateRunningState();
                 return;
             }
             if (intent.getAction().equals(FsService.ACTION_PROBLEM_CHANGED)) {

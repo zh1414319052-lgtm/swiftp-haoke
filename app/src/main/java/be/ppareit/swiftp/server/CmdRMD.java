@@ -31,6 +31,7 @@ import be.ppareit.swiftp.Util;
 import be.ppareit.swiftp.utils.AllowedFolders;
 import be.ppareit.swiftp.utils.FileUtil;
 import be.ppareit.swiftp.utils.StorageRoots;
+import be.ppareit.swiftp.utils.TrashManager;
 
 public class CmdRMD extends FtpCmd implements Runnable {
     private static final String TAG = CmdRMD.class.getSimpleName();
@@ -123,7 +124,7 @@ public class CmdRMD extends FtpCmd implements Runnable {
                 errString = "550 Won't RMD a storage volume\r\n";
                 break mainblock;
             }
-            if (!recursiveDelete(toRemove)) {
+            if (!TrashManager.moveToTrash(toRemove) && !recursiveDelete(toRemove)) {
                 errString = "550 Deletion error, possibly incomplete\r\n";
                 break mainblock;
             }

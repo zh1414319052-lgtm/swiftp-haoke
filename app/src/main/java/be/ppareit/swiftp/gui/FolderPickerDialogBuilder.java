@@ -19,7 +19,7 @@
 
 package be.ppareit.swiftp.gui;
 
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.content.Context;
 import android.os.Environment;
 import android.widget.ArrayAdapter;

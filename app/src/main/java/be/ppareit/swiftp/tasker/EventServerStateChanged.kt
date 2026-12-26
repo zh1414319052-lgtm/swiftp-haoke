@@ -24,6 +24,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import be.ppareit.swiftp.utils.AppLanguageHelper
 import com.joaomgcd.taskerpluginlibrary.TaskerPluginConstants
 import com.joaomgcd.taskerpluginlibrary.condition.TaskerPluginRunnerConditionEvent
 import com.joaomgcd.taskerpluginlibrary.config.TaskerPluginConfig
@@ -64,6 +65,11 @@ class EventHelperServerStateChanged(config: TaskerPluginConfig<Unit>) :
 class EventConfigServerStateChanged : Activity(), TaskerPluginConfigNoInput {
 
     override val context: Context get() = applicationContext
+
+    override fun attachBaseContext(newBase: Context) {
+        AppLanguageHelper.applyToDefaultLocale()
+        super.attachBaseContext(AppLanguageHelper.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

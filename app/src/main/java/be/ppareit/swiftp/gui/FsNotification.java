@@ -29,16 +29,19 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 
+import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 
 import net.vrallev.android.cat.Cat;
 
+import java.net.Inet6Address;
 import java.net.InetAddress;
 
 import be.ppareit.swiftp.FsService;
 import be.ppareit.swiftp.FsSettings;
 import be.ppareit.swiftp.R;
+import be.ppareit.swiftp.utils.AppLanguageHelper;
 
 public class FsNotification {
 
@@ -60,19 +63,55 @@ public class FsNotification {
     }
 
     /**
+     * Formats an address into a clean FTP URL (including IPv6 brackets when applicable).
+     */
+    public static String formatFtpUrl(InetAddress address, int port) {
+        String host = address.getHostAddress();
+        if (host == null) return "-";
+        if (address instanceof Inet6Address) {
+            int zoneIndex = host.indexOf('%');
+            if (zoneIndex > 0) host = host.substring(0, zoneIndex);
+            host = "[" + host + "]";
+        }
+        return "ftp://" + host + ":" + port + "/";
+    }
+
+    /**
+     * Returns the primary FTP URL (suitable for clipboard copy), or null when unavailable.
+     */
+    @Nullable
+    public static String getPrimaryFtpUrl() {
+        InetAddress address = FsService.getLocalInetAddress();
+        if (address == null) return null;
+        return formatFtpUrl(address, FsSettings.getPortNumber());
+    }
+
+    /**
+     * Returns the companion HTTP Web UI URL if enabled & local IP is available, else null.
+     */
+    @Nullable
+    public static String getWebCompanionUrl() {
+        if (!FsSettings.isWebCompanionEnabled()) return null;
+        InetAddress address = FsService.getLocalInetAddress();
+        if (address == null) return null;
+        return "http://" + address.getHostAddress() + ":" + FsSettings.getWebCompanionPort() + "/";
+    }
+
+    /**
      * The server address as shown to the user, "-" as long as there is no address.
      */
     public static String getServerAddressText() {
-        InetAddress address = FsService.getLocalInetAddress();
-        String ipText;
-        if (address == null) ipText = "-";
-        else ipText = "ftp://" + address.getHostAddress() + ":" + FsSettings.getPortNumber();
-        if (FsSettings.isImplicitUsed()) ipText += ", " + FsSettings.getPortNumberImplicit();
-        return ipText + "/";
+        String primaryUrl = getPrimaryFtpUrl();
+        if (primaryUrl == null) return "-";
+        if (FsSettings.isImplicitUsed()) {
+            return primaryUrl + " (FTPS :" + FsSettings.getPortNumberImplicit() + ")";
+        }
+        return primaryUrl;
     }
 
     public static Notification setupNotification(Context context) {
         Cat.d("Setting up the notification");
+        Context localized = AppLanguageHelper.wrap(context);
         // Get NotificationManager reference
         NotificationManager nm = (NotificationManager) context.getSystemService(NOTIFICATION_SERVICE);
 
@@ -80,42 +119,51 @@ public class FsNotification {
 
         // Instantiate a Notification
         int icon = R.drawable.notification;
-        CharSequence tickerText = String.format(context.getString(R.string.notification_server_starting), ipText);
+        CharSequence tickerText = String.format(
+                localized.getString(R.string.notification_server_starting), ipText);
         long when = System.currentTimeMillis();
 
         // Define Notification's message and Intent
-        CharSequence contentTitle = context.getString(R.string.notification_title);
-        CharSequence contentText = String.format(context.getString(R.string.notification_text), ipText);
+        CharSequence contentTitle = localized.getString(R.string.notification_title);
+        CharSequence contentText = String.format(
+                localized.getString(R.string.notification_text), ipText);
 
         Intent notificationIntent = new Intent(context, MainActivity.class);
         notificationIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent contentIntent = PendingIntent.getActivity(context, 0,
                 notificationIntent, PendingIntent.FLAG_IMMUTABLE);
 
+        int copyIcon = R.drawable.ic_copy;
+        CharSequence copyText = localized.getString(R.string.notification_copy_text);
+        Intent copyIntent = new Intent(context, FsService.class);
+        copyIntent.setAction(FsService.ACTION_COPY_ADDRESS);
+        PendingIntent copyPendingIntent = PendingIntent.getService(context, 1,
+                copyIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
         int stopIcon = R.drawable.ic_close;
-        CharSequence stopText = context.getString(R.string.notification_stop_text);
+        CharSequence stopText = localized.getString(R.string.notification_stop_text);
         Intent stopIntent = new Intent(context, FsService.class);
         stopIntent.setAction(FsService.ACTION_REQUEST_STOP);
-        PendingIntent stopPendingIntent = PendingIntent.getService(context, 0,
+        PendingIntent stopPendingIntent = PendingIntent.getService(context, 2,
                 stopIntent, PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_IMMUTABLE);
 
         int preferenceIcon = R.drawable.ic_settings;
-        CharSequence preferenceText = context.getString(R.string.notif_settings_text);
+        CharSequence preferenceText = localized.getString(R.string.notif_settings_text);
         Intent preferenceIntent = new Intent(context, MainActivity.class);
         preferenceIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        PendingIntent preferencePendingIntent = PendingIntent.getActivity(context, 0,
+        PendingIntent preferencePendingIntent = PendingIntent.getActivity(context, 3,
                 preferenceIntent, PendingIntent.FLAG_IMMUTABLE);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            CharSequence name = "Show FTP Server state";
-            String description = "This notification shows the current state of the FTP Server";
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && nm != null) {
+            CharSequence name = localized.getString(R.string.notification_channel_name);
+            String description = localized.getString(R.string.notification_channel_description);
             int importance = NotificationManager.IMPORTANCE_DEFAULT;
             NotificationChannel channel = new NotificationChannel(CHANNEL_ID, name, importance);
             channel.setDescription(description);
             nm.createNotificationChannel(channel);
         }
 
-        Notification notification = new NotificationCompat.Builder(context)
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
                 .setContentTitle(contentTitle)
                 .setContentText(contentText)
                 .setContentIntent(contentIntent)
@@ -126,14 +174,15 @@ public class FsNotification {
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setCategory(NotificationCompat.CATEGORY_SERVICE)
                 .setPriority(Notification.PRIORITY_DEFAULT)  // Ignored on API >= 26
-                .addAction(stopIcon, stopText, stopPendingIntent)
-                .addAction(preferenceIcon, preferenceText, preferencePendingIntent)
-                .setShowWhen(false)
-                .setChannelId(CHANNEL_ID)
-                .build();
+                .setShowWhen(false);
 
-        // Pass Notification to NotificationManager
-        return notification;
+        if (getPrimaryFtpUrl() != null) {
+            builder.addAction(copyIcon, copyText, copyPendingIntent);
+        }
+        builder.addAction(stopIcon, stopText, stopPendingIntent)
+                .addAction(preferenceIcon, preferenceText, preferencePendingIntent);
+
+        return builder.build();
     }
 
 }

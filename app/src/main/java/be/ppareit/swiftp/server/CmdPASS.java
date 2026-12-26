@@ -91,10 +91,13 @@ public class CmdPASS extends FtpCmd implements Runnable {
             refuseFolderNotShared(attemptUsername);
             return;
         }
+        AuthResult.Accepted accepted = (AuthResult.Accepted) result;
         Log.i(TAG, "User " + attemptUsername + " password verified");
         sessionThread.writeString("230 Access granted\r\n");
         sessionThread.authAttempt(true);
-        sessionThread.setChrootDir(((AuthResult.Accepted) result).getChroot());
+        sessionThread.setUserPermission(accepted.getPermission());
+        sessionThread.setTempGuestId(accepted.getGuestId());
+        sessionThread.setChrootDir(accepted.getChroot());
     }
 
     /**

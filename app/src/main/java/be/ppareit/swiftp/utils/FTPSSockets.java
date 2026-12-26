@@ -98,6 +98,13 @@ public class FTPSSockets {
         FTPSSockets.context = context;
     }
 
+    /** Clears cached TLS factories/context after generating or replacing a certificate. */
+    public static synchronized void resetCachedSsl() {
+        FTPSSockets.context = null;
+        FTPSSockets.serverSocketFactory = null;
+        FTPSSockets.socketFactory = null;
+    }
+
     /*
      * Obtains a new server socket as needed.
      * */

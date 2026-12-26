@@ -78,6 +78,21 @@ public abstract class FtpCmd implements Runnable {
             CmdEPRT.class, CmdEPSV.class //
     };
 
+    private static boolean isAllowedReadOnlyCmd(Class<?> cmdClass) {
+        for (Class<?> cl : allowedCmdsWhileAnonymous) {
+            if (cmdClass.equals(cl)) return true;
+        }
+        return false;
+    }
+
+    private static boolean isBlockedUploadOnlyCmd(Class<?> cmdClass) {
+        return cmdClass.equals(CmdDELE.class)
+                || cmdClass.equals(CmdRMD.class)
+                || cmdClass.equals(CmdRNFR.class)
+                || cmdClass.equals(CmdRNTO.class)
+                || cmdClass.equals(CmdMFMT.class);
+    }
+
     public FtpCmd(SessionThread sessionThread) {
         this.sessionThread = sessionThread;
     }
@@ -183,16 +198,17 @@ public abstract class FtpCmd implements Runnable {
         }
 
         if (session.isUserLoggedIn()) {
-            cmdInstance.run();
-        } else if (session.isAnonymouslyLoggedIn() == true) {
-            boolean validCmd = false;
-            for (Class<?> cl : allowedCmdsWhileAnonymous) {
-                if (cmdInstance.getClass().equals(cl)) {
-                    validCmd = true;
-                    break;
-                }
+            UserPermission perm = session.getUserPermission();
+            if (perm == UserPermission.READ_ONLY && !isAllowedReadOnlyCmd(cmdInstance.getClass())) {
+                session.writeString("550 Permission denied (read-only account)\r\n");
+            } else if (perm == UserPermission.UPLOAD_ONLY
+                    && isBlockedUploadOnlyCmd(cmdInstance.getClass())) {
+                session.writeString("550 Permission denied (upload-only account)\r\n");
+            } else {
+                cmdInstance.run();
             }
-            if (validCmd == true) {
+        } else if (session.isAnonymouslyLoggedIn() == true) {
+            if (isAllowedReadOnlyCmd(cmdInstance.getClass())) {
                 cmdInstance.run();
             } else {
                 session.writeString("530 Guest user is not allowed to use that command\r\n");

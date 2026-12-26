@@ -23,7 +23,9 @@ import android.content.Context;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
+import android.content.res.Configuration;
 
+import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 
 import net.vrallev.android.cat.Cat;
@@ -31,10 +33,24 @@ import net.vrallev.android.cat.Cat;
 import be.ppareit.swiftp.gui.QuickToggleShortcut;
 import be.ppareit.swiftp.gui.ThemeSetting;
 import be.ppareit.swiftp.tasker.ServerStateBroadcastReceiver;
+import be.ppareit.swiftp.utils.AppLanguageHelper;
 
 public class App extends Application {
 
     private static App mInstance;
+
+    @Override
+    protected void attachBaseContext(Context base) {
+        AppLanguageHelper.applyToDefaultLocale();
+        super.attachBaseContext(AppLanguageHelper.wrap(base));
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        AppLanguageHelper.applyToDefaultLocale();
+        QuickToggleShortcut.update(this, FsService.isRunning());
+    }
 
     @Override
     public void onCreate() {
@@ -66,6 +82,13 @@ public class App extends Application {
      */
     public static Context getAppContext() {
         return mInstance.getApplicationContext();
+    }
+
+    /**
+     * @return a Context wrapped with the current system primary language (Simplified Chinese or English)
+     */
+    public static Context getLocalizedContext() {
+        return AppLanguageHelper.wrap(mInstance.getApplicationContext());
     }
 
     /**

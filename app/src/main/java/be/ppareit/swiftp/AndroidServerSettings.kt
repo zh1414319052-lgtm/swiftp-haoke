@@ -22,4 +22,6 @@ object AndroidServerSettings : Settings {
     override fun getPortRangeLow(): Int = FsSettings.getPortRangeLow()
     override fun getPortRangeHigh(): Int = FsSettings.getPortRangeHigh()
     override fun isLoggingEnabled(): Boolean = FsSettings.isLoggingEnabled()
+    override fun getDefaultEncoding(): String = FsSettings.getDefaultEncoding()
+    override fun getExternalPasvHost(): String = FsSettings.getExternalPasvHost()
 }

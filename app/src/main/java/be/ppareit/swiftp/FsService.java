@@ -21,11 +21,15 @@ along with SwiFTP.  If not, see <http://www.gnu.org/licenses/>.
 package be.ppareit.swiftp;
 
 import android.app.ForegroundServiceStartNotAllowedException;
+import android.app.NotificationManager;
 import android.app.Service;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.content.SharedPreferences;
+import android.content.res.Resources;
 import android.net.ConnectivityManager;
 import android.net.LinkProperties;
 import android.net.Network;
@@ -34,6 +38,7 @@ import android.os.Build;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.preference.PreferenceManager;
 import android.util.Log;
 import android.view.Gravity;
@@ -53,17 +58,23 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.net.ssl.SSLServerSocket;
 
 import be.ppareit.swiftp.users.FtpUser;
+import be.ppareit.swiftp.users.TempGuestStore;
 import be.ppareit.swiftp.users.UserStore;
 import be.ppareit.swiftp.gui.FsNotification;
 import be.ppareit.swiftp.server.ServerProblem;
 import be.ppareit.swiftp.server.SessionThread;
 import be.ppareit.swiftp.server.TcpListener;
+import be.ppareit.swiftp.utils.AppLanguageHelper;
+import be.ppareit.swiftp.utils.DeviceApprovalManager;
 import be.ppareit.swiftp.utils.FTPSSockets;
 import be.ppareit.swiftp.utils.LocalNetwork;
+import be.ppareit.swiftp.utils.TransferMonitor;
+import be.ppareit.swiftp.web.WebCompanionServer;
 
 public class FsService extends Service implements Runnable {
     private static final String TAG = FsService.class.getSimpleName();
@@ -71,6 +82,18 @@ public class FsService extends Service implements Runnable {
     // Service will check following actions when started through intent
     static public final String ACTION_REQUEST_START = "be.ppareit.swiftp.REQUEST_START";
     static public final String ACTION_REQUEST_STOP = "be.ppareit.swiftp.REQUEST_STOP";
+    static public final String ACTION_COPY_ADDRESS = "be.ppareit.swiftp.COPY_ADDRESS";
+
+    private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
+    private static final AtomicInteger RESTART_GENERATION = new AtomicInteger(0);
+
+    private final AppLanguageHelper.LocalizedResourcesCache localizedResources =
+            new AppLanguageHelper.LocalizedResourcesCache();
+
+    @Override
+    public Resources getResources() {
+        return localizedResources.get(this, super.getResources());
+    }
 
     // Service will (global) broadcast when server start/stop
     static public final String ACTION_STARTED = "be.ppareit.swiftp.FTPSERVER_STARTED";
@@ -104,6 +127,8 @@ public class FsService extends Service implements Runnable {
 
     // Static so a session can report its end without a reference to the service.
     private static volatile ServerWakeLocks wakeLocks = null;
+    private static volatile ServerAutoStopController autoStopController = null;
+    private static volatile WebCompanionServer webCompanionServer = null;
 
 
     /**
@@ -156,12 +181,27 @@ public class FsService extends Service implements Runnable {
 
     /*
      * Restarts the FTP server for settings that affect the server.
-     * */
+     * Waits on the main looper until the previous server thread actually terminates
+     * so slow shutdowns (>100ms) never drop the restart silently.
+     */
     public static void restart() {
-        if (!isRunning()) return; // Works great for dealing with multi taps in the delay window.
+        if (!isRunning()) return;
+        final int generation = RESTART_GENERATION.incrementAndGet();
         stop();
-        // Needs a delay. 100ms appears to be working. Did not try anything less.
-        new Handler().postDelayed(FsService::start, 100);
+        scheduleRestartAttempt(generation, 0);
+    }
+
+    private static void scheduleRestartAttempt(int generation, int attempt) {
+        MAIN_HANDLER.postDelayed(() -> {
+            if (RESTART_GENERATION.get() != generation) return;
+            if (!isRunning()) {
+                start();
+            } else if (attempt < 60) {
+                scheduleRestartAttempt(generation, attempt + 1);
+            } else {
+                Log.w(TAG, "Timed out waiting for previous FTP server stop before restart");
+            }
+        }, 50);
     }
 
     /**
@@ -172,19 +212,44 @@ public class FsService extends Service implements Runnable {
         String storageState = Environment.getExternalStorageState();
         if (!storageState.equals(Environment.MEDIA_MOUNTED)) {
             Log.v(TAG, "Warning due to storage state " + storageState);
-            Toast toast = Toast.makeText(App.getAppContext(),
+            Context localized = App.getLocalizedContext();
+            Toast toast = Toast.makeText(localized,
                     R.string.storage_warning, Toast.LENGTH_LONG);
             toast.setGravity(Gravity.CENTER, 0, 0);
             toast.show();
         }
     }
 
+    private void copyAddressToClipboard() {
+        Context localized = App.getLocalizedContext();
+        String url = FsNotification.getPrimaryFtpUrl();
+        if (url == null) {
+            MAIN_HANDLER.post(() -> Toast.makeText(
+                    localized,
+                    R.string.running_summary_failed_to_get_ip_address,
+                    Toast.LENGTH_SHORT
+            ).show());
+            return;
+        }
+        ClipboardManager clipboard =
+                (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard != null) {
+            clipboard.setPrimaryClip(ClipData.newPlainText("FTP URL", url));
+            MAIN_HANDLER.post(() -> Toast.makeText(
+                    localized,
+                    localized.getString(R.string.server_address_copied, url),
+                    Toast.LENGTH_SHORT
+            ).show());
+        }
+    }
+
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        Context localized = App.getLocalizedContext();
         if (Build.VERSION.SDK_INT >= 34) {
-            startForeground(FsNotification.NOTIFICATION_ID, FsNotification.setupNotification(getApplicationContext()), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
+            startForeground(FsNotification.NOTIFICATION_ID, FsNotification.setupNotification(localized), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
         } else {
-            startForeground(FsNotification.NOTIFICATION_ID, FsNotification.setupNotification(getApplicationContext()));
+            startForeground(FsNotification.NOTIFICATION_ID, FsNotification.setupNotification(localized));
         }
 
         //https://developer.android.com/reference/android/app/Service.html
@@ -199,8 +264,16 @@ public class FsService extends Service implements Runnable {
                     }
                     break;
                 case ACTION_REQUEST_STOP:
+                    RESTART_GENERATION.incrementAndGet();
                     stopSelf();
                     return START_NOT_STICKY;
+                case ACTION_COPY_ADDRESS:
+                    copyAddressToClipboard();
+                    if (!isRunning()) {
+                        stopSelf();
+                        return START_NOT_STICKY;
+                    }
+                    return START_STICKY;
             }
         }
 
@@ -256,6 +329,11 @@ public class FsService extends Service implements Runnable {
         }
 
         stopWakeLocks();
+        stopAutoStopController();
+        stopWebCompanion();
+        TransferMonitor.onServerStopped();
+        TempGuestStore.onServerStopped();
+        DeviceApprovalManager.resetSessionState();
 
         Log.d(TAG, "FTPServerService.onDestroy() finished");
     }
@@ -313,7 +391,7 @@ public class FsService extends Service implements Runnable {
     public static void checkUsersAvailable() {
         if (!isRunning())
             return;
-        if (UserStore.INSTANCE.users().isEmpty() && !FsSettings.allowAnonymous()) {
+        if (!UserStore.hasAnyActiveLogin()) {
             reportProblem(ServerProblem.NO_USERS);
             return;
         }
@@ -423,6 +501,29 @@ public class FsService extends Service implements Runnable {
         locks.start();
         wakeLocks = locks;
 
+        TransferMonitor.onServerStarted();
+        DeviceApprovalManager.resetSessionState();
+
+        stopAutoStopController();
+        ServerAutoStopController autoStop = new ServerAutoStopController(this);
+        autoStop.start();
+        autoStopController = autoStop;
+
+        stopWebCompanion();
+        if (FsSettings.isWebCompanionEnabled()) {
+            WebCompanionServer web = new WebCompanionServer(FsSettings.getWebCompanionPort());
+            if (web.start()) {
+                webCompanionServer = web;
+            }
+        }
+
+        // Refresh notification with the verified bound address & actions
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm != null && FsNotification.isVisible(this)) {
+            nm.notify(FsNotification.NOTIFICATION_ID,
+                    FsNotification.setupNotification(App.getLocalizedContext()));
+        }
+
         // A socket is open now, so the FTP server is started, notify rest of world
         Log.i(TAG, "Ftp Server up and running, broadcasting ACTION_STARTED");
         broadcastAction(ACTION_STARTED);
@@ -470,6 +571,22 @@ public class FsService extends Service implements Runnable {
         ServerWakeLocks locks = wakeLocks;
         wakeLocks = null;
         if (locks != null) locks.stop();
+    }
+
+    private static void stopAutoStopController() {
+        ServerAutoStopController ctrl = autoStopController;
+        autoStopController = null;
+        if (ctrl != null) ctrl.stop();
+    }
+
+    private static void stopWebCompanion() {
+        WebCompanionServer web = webCompanionServer;
+        webCompanionServer = null;
+        if (web != null) web.stop();
+    }
+
+    public static boolean isWebCompanionRunning() {
+        return isRunning() && webCompanionServer != null;
     }
 
     /**

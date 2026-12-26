@@ -30,6 +30,7 @@ import net.vrallev.android.cat.Cat
 
 import be.ppareit.swiftp.FsService
 import be.ppareit.swiftp.R
+import be.ppareit.swiftp.utils.AppLanguageHelper
 
 /**
  * The shortcut shown when the launcher icon is long pressed. Label and icon follow server state
@@ -51,15 +52,16 @@ class QuickToggleShortcut : BroadcastReceiver() {
         @JvmStatic
         fun update(context: Context, running: Boolean) {
             val appContext = context.applicationContext
+            val localized = AppLanguageHelper.wrap(appContext)
             val shortcut = ShortcutInfoCompat.Builder(appContext, SHORTCUT_ID)
                 .setShortLabel(
-                    appContext.getString(
+                    localized.getString(
                         if (running) R.string.shortcut_stop_short_label
                         else R.string.shortcut_start_short_label
                     )
                 )
                 .setLongLabel(
-                    appContext.getString(
+                    localized.getString(
                         if (running) R.string.shortcut_stop_long_label
                         else R.string.shortcut_start_long_label
                     )

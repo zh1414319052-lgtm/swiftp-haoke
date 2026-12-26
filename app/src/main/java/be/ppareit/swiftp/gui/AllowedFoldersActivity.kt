@@ -2,24 +2,33 @@
 
 package be.ppareit.swiftp.gui
 
+import android.content.Context
 import android.os.Bundle
 
 import androidx.appcompat.app.AppCompatActivity
 
 import be.ppareit.swiftp.R
+import be.ppareit.swiftp.utils.AppLanguageHelper
 
 /**
  * Hosts the list of folders the user has allowed SwiFTP to serve.
  */
 class AllowedFoldersActivity : AppCompatActivity() {
 
+    override fun attachBaseContext(newBase: Context) {
+        AppLanguageHelper.applyToDefaultLocale()
+        super.attachBaseContext(AppLanguageHelper.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.allowed_folders_layout)
         AppToolbar.install(this)
         setTitle(R.string.allowed_folders_title)
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.allowed_folders_activity_fragment, AllowedFoldersFragment())
-            .commit()
+        if (savedInstanceState == null) {
+            supportFragmentManager.beginTransaction()
+                .replace(R.id.allowed_folders_activity_fragment, AllowedFoldersFragment())
+                .commit()
+        }
     }
 }

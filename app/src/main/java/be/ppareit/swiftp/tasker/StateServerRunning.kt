@@ -22,6 +22,7 @@ import android.app.Activity
 import android.content.Context
 import android.os.Bundle
 import be.ppareit.swiftp.FsService
+import be.ppareit.swiftp.utils.AppLanguageHelper
 import com.joaomgcd.taskerpluginlibrary.condition.TaskerPluginRunnerConditionNoOutputOrInputOrUpdateState
 import com.joaomgcd.taskerpluginlibrary.config.TaskerPluginConfigHelperStateNoOutputOrInputOrUpdate
 import com.joaomgcd.taskerpluginlibrary.config.TaskerPluginConfigNoInput
@@ -61,6 +62,11 @@ class StateHelperServerRunning(config: TaskerPluginConfigNoInput) :
 class StateConfigServerRunning : Activity(), TaskerPluginConfigNoInput {
 
     override val context: Context get() = applicationContext
+
+    override fun attachBaseContext(newBase: Context) {
+        AppLanguageHelper.applyToDefaultLocale()
+        super.attachBaseContext(AppLanguageHelper.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

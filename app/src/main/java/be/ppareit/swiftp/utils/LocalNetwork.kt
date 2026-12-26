@@ -9,6 +9,7 @@ import android.util.Log
 import be.ppareit.swiftp.App
 
 import java.net.Inet4Address
+import java.net.Inet6Address
 import java.net.InetAddress
 import java.net.NetworkInterface
 import java.net.SocketException
@@ -34,7 +35,7 @@ object LocalNetwork {
     private val MOBILE = Regex("^(rmnet|ccmni|pdp).*")
 
     /** A wifi hotspot this device is running itself. */
-    private val HOTSPOT = Regex("^(ap|swlan|softap).*")
+    private val HOTSPOT = Regex("^(ap|swlan|softap|sap).*")
 
     /** A LAN this device joined, wired or wireless. */
     private val LAN = Regex("^(wlan|eth).*")
@@ -89,6 +90,66 @@ object LocalNetwork {
         interfaces().filter { it.canServe() }.map { it.name }
 
     /**
+     * All serveable local IPv4 addresses ranked by preference (hotspot, LAN, tether, others),
+     * deduplicated by host address while preserving rank order.
+     */
+    @JvmStatic
+    fun getAllAddresses(): List<InetAddress> {
+        val candidates = interfaces()
+            .filter { it.canServe() }
+            .sortedBy { rank(it.name) }
+            .flatMap { candidate ->
+                Collections.list(candidate.inetAddresses)
+                    .filter { isServeableAddress(it) }
+                    .map { candidate.name to it }
+            }
+        Log.d(TAG, "Candidates to advertise, best first: $candidates")
+        val seen = LinkedHashSet<String>()
+        val result = ArrayList<InetAddress>()
+        for ((_, addr) in candidates) {
+            val host = addr.hostAddress ?: continue
+            if (seen.add(host)) {
+                result.add(addr)
+            }
+        }
+        return result
+    }
+
+    /**
+     * Serveable local IPv6 addresses (global / ULA, excluding loopback, link-local, and cellular)
+     * so clients on IPv6-only or campus networks can connect and copy them directly (#272).
+     */
+    @JvmStatic
+    fun getAllIpv6Addresses(): List<InetAddress> {
+        val cellular = cellularInterfaces()
+        val seen = LinkedHashSet<String>()
+        val result = ArrayList<InetAddress>()
+        for (iface in interfaces().sortedBy { rank(it.name) }) {
+            val isUp = try {
+                iface.isUp && !iface.isLoopback
+            } catch (_: SocketException) {
+                false
+            }
+            if (!isUp || isMobile(iface.name, cellular)) continue
+            for (addr in Collections.list(iface.inetAddresses)) {
+                if (addr is Inet6Address
+                    && !addr.isLoopbackAddress
+                    && !addr.isLinkLocalAddress
+                    && !addr.isMulticastAddress
+                    && !addr.isAnyLocalAddress
+                ) {
+                    val raw = addr.hostAddress ?: continue
+                    val clean = raw.substringBefore('%')
+                    if (seen.add(clean)) {
+                        result.add(addr)
+                    }
+                }
+            }
+        }
+        return result
+    }
+
+    /**
      * The address to advertise: the one a client is most likely to be able to dial.
      *
      * Several interfaces qualify on an ordinary device, so the candidates are ranked rather
@@ -99,22 +160,13 @@ object LocalNetwork {
      */
     @JvmStatic
     fun getAddress(): InetAddress? {
-        val candidates = interfaces()
-            .filter { it.canServe() }
-            .sortedBy { rank(it.name) }
-            .mapNotNull { candidate ->
-                Collections.list(candidate.inetAddresses)
-                    .firstOrNull { isServeableAddress(it) }
-                    ?.let { candidate.name to it }
-            }
-        Log.d(TAG, "Candidates to advertise, best first: $candidates")
-        val chosen = candidates.firstOrNull()
+        val chosen = getAllAddresses().firstOrNull()
         if (chosen == null) {
             Log.e(TAG, "No address to advertise")
             return null
         }
-        Log.i(TAG, "Advertising ${chosen.second} on ${chosen.first}")
-        return chosen.second
+        Log.i(TAG, "Advertising $chosen")
+        return chosen
     }
 
     /**

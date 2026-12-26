@@ -4,32 +4,45 @@
     android:id="@+id/logs_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/bg_glacial_canvas"
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
-    <androidx.appcompat.widget.Toolbar
+    <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/my_toolbar"
         android:layout_width="match_parent"
-        android:layout_height="?android:attr/actionBarSize"
-        android:background="?attr/colorPrimary"
-        android:elevation="4dp"
-        android:theme="@style/ThemeOverlay.AppCompat.ActionBar"
-        app:popupTheme="@style/ThemeOverlay.AppCompat.DayNight"/>
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/glacial_bg_top"
+        android:elevation="0dp"
+        app:navigationIconTint="@color/glacial_ink_primary"
+        app:popupTheme="@style/GlacialPopupOverlay"
+        app:titleTextAppearance="@style/GlacialToolbarTitle"
+        app:titleTextColor="@color/glacial_ink_primary" />
 
     <ScrollView
         android:id="@+id/logs_scrollview"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:scrollbarThumbVertical="@android:drawable/btn_default_small">
+        android:layout_height="0dp"
+        android:layout_marginStart="14dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="14dp"
+        android:layout_marginBottom="16dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_glacial_card_18"
+        android:elevation="1dp"
+        android:fillViewport="true">
 
         <TextView
             android:id="@+id/logs_textview"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="5dp"
+            android:fontFamily="monospace"
+            android:lineSpacingExtra="3dp"
+            android:padding="14dp"
             android:text=""
+            android:textColor="@color/glacial_ink_primary"
             android:textIsSelectable="true"
-            android:textSize="15sp" />
+            android:textSize="12.5sp" />
 
     </ScrollView>
 

@@ -38,9 +38,15 @@ import java.io.OutputStream;
 
 import be.ppareit.swiftp.App;
 import be.ppareit.swiftp.Util;
+import be.ppareit.swiftp.users.TempGuestStore;
 import be.ppareit.swiftp.utils.AllowedFolders;
+import be.ppareit.swiftp.utils.BandwidthLimiter;
 import be.ppareit.swiftp.utils.FileUtil;
+import be.ppareit.swiftp.utils.PathFilter;
 import be.ppareit.swiftp.utils.SafAccess;
+import be.ppareit.swiftp.utils.TransferHistoryStore;
+import be.ppareit.swiftp.utils.TransferMonitor;
+import be.ppareit.swiftp.utils.TransferRecord;
 import be.ppareit.swiftp.MediaUpdater;
 
 abstract public class CmdAbstractStore extends FtpCmd {
@@ -67,10 +73,14 @@ abstract public class CmdAbstractStore extends FtpCmd {
         String errString = null;
         FileOutputStream out = null;
         OutputStream os = null;
+        boolean createdNewFile = false;
+        long bytesWritten = 0L;
+        long startMs = System.currentTimeMillis();
+        BandwidthLimiter limiter = new BandwidthLimiter();
         storing:
         {
             // Get a normalized absolute path for the desired file
-            if (violatesChroot(storeFile)) {
+            if (violatesChroot(storeFile) || PathFilter.isPathHidden(storeFile)) {
                 errString = "550 Invalid name or chroot violation\r\n";
                 break storing;
             }
@@ -120,6 +130,9 @@ abstract public class CmdAbstractStore extends FtpCmd {
             if (bounded) remaining++;
 
             try {
+                final boolean existedBefore = Util.useScopedStorage()
+                        ? (docStoreFile != null && docStoreFile.exists())
+                        : storeFile.exists();
                 if (!Util.useScopedStorage() && storeFile.exists()) {
                     if (!append && offset < 0) {
                         if (!FileUtil.deleteFile(storeFile)) {
@@ -142,8 +155,14 @@ abstract public class CmdAbstractStore extends FtpCmd {
                                 + storeFile.getCanonicalPath() + "\" for writing\r\n";
                         break storing;
                     }
+                    if (!existedBefore && !append && offset < 0) {
+                        createdNewFile = true;
+                    }
                 } else {
-                    FileUtil.mkfile(storeFile);
+                    boolean made = FileUtil.mkfile(storeFile);
+                    if (!existedBefore && made && !append && offset < 0) {
+                        createdNewFile = true;
+                    }
                 }
 
                 if (docStoreFile != null) {
@@ -207,6 +226,11 @@ abstract public class CmdAbstractStore extends FtpCmd {
                 break storing;
             }
             Cat.d("Data socket ready");
+            TransferMonitor.setSessionTransfer(
+                    sessionThread.getMonitorSessionId(),
+                    storeFile.getName(),
+                    TransferRecord.DIR_UPLOAD
+            );
             byte[] buffer = new byte[SessionThread.DATA_CHUNK_SIZE];
 
             int numRead;
@@ -234,13 +258,18 @@ abstract public class CmdAbstractStore extends FtpCmd {
                             if (sessionThread.isBinaryMode()) {
                                 if (os != null) os.write(buffer, 0, numRead);
                                 else out.write(buffer, 0, numRead);
+                                bytesWritten += numRead;
                             } else {
                                 // ASCII mode, substitute \r\n to \n
                                 int startPos = 0, endPos;
                                 for (endPos = 0; endPos < numRead; endPos++) {
                                     if (buffer[endPos] == '\r') {
-                                        if (os != null) os.write(buffer, startPos, endPos - startPos);
-                                        else out.write(buffer, startPos, endPos - startPos);
+                                        int chunk = endPos - startPos;
+                                        if (chunk > 0) {
+                                            if (os != null) os.write(buffer, startPos, chunk);
+                                            else out.write(buffer, startPos, chunk);
+                                            bytesWritten += chunk;
+                                        }
                                         // Our hacky method is to drop all \r
                                         startPos = endPos + 1;
                                     }
@@ -248,8 +277,10 @@ abstract public class CmdAbstractStore extends FtpCmd {
                                 // Write last part of buffer as long as there was something
                                 // left after handling the last \r
                                 if (startPos < numRead) {
-                                    if (os != null) os.write(buffer, startPos, endPos - startPos);
-                                    else if (out != null) out.write(buffer, startPos, endPos - startPos);
+                                    int chunk = endPos - startPos;
+                                    if (os != null) os.write(buffer, startPos, chunk);
+                                    else if (out != null) out.write(buffer, startPos, chunk);
+                                    bytesWritten += chunk;
                                 }
                             }
                         } catch (IOException e) {
@@ -258,6 +289,8 @@ abstract public class CmdAbstractStore extends FtpCmd {
                             break storing;
                         }
                         if (bounded) remaining -= numRead;
+                        TransferMonitor.reportUploadBytes(sessionThread.getMonitorSessionId(), numRead);
+                        limiter.throttle(numRead);
                         if (excess) {
                             errString = "426 Upload exceeds requested range\r\n";
                             break storing;
@@ -282,17 +315,34 @@ abstract public class CmdAbstractStore extends FtpCmd {
         }
 
         if (errString != null) {
+            if (createdNewFile && bytesWritten == 0L) {
+                // Avoid leaving orphaned 0-byte files behind when data connection fails
+                // before any byte is received (upstream issue #233).
+                if (docStoreFile != null && docStoreFile.exists()) {
+                    docStoreFile.delete();
+                } else if (!Util.useScopedStorage() && storeFile.exists() && storeFile.length() == 0L) {
+                    FileUtil.deleteFile(storeFile);
+                }
+            }
             Cat.i("STOR error: " + errString.trim());
             sessionThread.writeString(errString);
         } else {
             sessionThread.writeString("226 Transmission complete\r\n");
-            // Notify the music player (and possibly others) that a few file has
-            // been uploaded.
-            if (!Util.useScopedStorage()) {
-                // don't allow on Android 11+ as it causes problems
-                MediaUpdater.notifyFileCreated(storeFile.getPath());
-            }
+            TransferHistoryStore.record(
+                    TransferRecord.DIR_UPLOAD,
+                    "FTP",
+                    storeFile.getName(),
+                    storeFile.getAbsolutePath(),
+                    bytesWritten,
+                    System.currentTimeMillis() - startMs,
+                    sessionThread.getRemoteAddress(),
+                    sessionThread.getUserName()
+            );
+            TempGuestStore.recordTransfer(sessionThread.getTempGuestId());
+            // Notify gallery/media apps on ALL Android versions including Android 11+
+            MediaUpdater.notifyFileCreated(storeFile.getPath());
         }
+        TransferMonitor.setSessionTransfer(sessionThread.getMonitorSessionId(), "", "");
         sessionThread.closeDataSocket();
         Cat.d("STOR finished");
     }

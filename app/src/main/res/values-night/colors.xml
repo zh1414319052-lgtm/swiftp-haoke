@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#22B8C9</color>
+    <color name="colorPrimaryDark">#1696A6</color>
+    <color name="colorAccent">#22B8C9</color>
+    <color name="ic_launcher_background">#0D7C8C</color>
+
+    <!-- Style A: Glacial Frosted Dark Companion Palette -->
+    <color name="glacial_bg_top">#09161E</color>
+    <color name="glacial_bg_mid">#0D1B25</color>
+    <color name="glacial_bg_bottom">#081219</color>
+    <color name="glacial_surface">#E0132431</color>
+    <color name="glacial_surface_solid">#FA132431</color>
+    <color name="glacial_surface_inset">#182D3C</color>
+    <color name="glacial_card_stroke">#26FFFFFF</color>
+    <color name="glacial_card_outer_border">#22FFFFFF</color>
+    <color name="glacial_divider">#1AFFFFFF</color>
+
+    <color name="glacial_primary">#22B8C9</color>
+    <color name="glacial_primary_end">#0EA5B7</color>
+    <color name="glacial_primary_soft">#2422B8C9</color>
+    <color name="glacial_primary_border">#4422B8C9</color>
+    <color name="glacial_primary_chip_bg">#2222B8C9</color>
+
+    <color name="glacial_blue">#60A5FA</color>
+    <color name="glacial_blue_soft">#2060A5FA</color>
+    <color name="glacial_blue_border">#3D60A5FA</color>
+    <color name="glacial_blue_chip_bg">#2260A5FA</color>
+    <color name="glacial_sky">#38BDF8</color>
+
+    <color name="glacial_emerald">#34D399</color>
+    <color name="glacial_emerald_dark">#34D399</color>
+    <color name="glacial_emerald_live">#34D399</color>
+    <color name="glacial_emerald_ring">#3834D399</color>
+    <color name="glacial_emerald_chip_bg">#2234D399</color>
+
+    <color name="glacial_amber">#FBBF24</color>
+    <color name="glacial_amber_chip_bg">#22FBBF24</color>
+
+    <color name="glacial_violet">#A78BFA</color>
+    <color name="glacial_violet_chip_bg">#22A78BFA</color>
+
+    <color name="glacial_teal_chip_bg">#222DD4BF</color>
+    <color name="glacial_teal_deep">#2DD4BF</color>
+
+    <color name="glacial_danger">#F87171</color>
+    <color name="glacial_danger_soft">#28F87171</color>
+
+    <color name="glacial_ink_primary">#EDF6FC</color>
+    <color name="glacial_ink_secondary">#99B3C6</color>
+    <color name="glacial_ink_muted">#6D889C</color>
+    <color name="glacial_chevron">#6D889C</color>
+    <color name="glacial_switch_off">#334B5D</color>
+    <color name="glacial_ripple">#2822B8C9</color>
+</resources>
